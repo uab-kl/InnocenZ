@@ -21,3 +21,33 @@
 - The `nx-generate` skill handles generator discovery internally - don't call nx_docs just to look up generator syntax
 
 <!-- nx configuration end-->
+
+<!-- personal-rules:start -->
+# Personal working rules (every project, every device)
+
+The owner's own rules (1 Dec 2026). They apply in every project; a project's own instructions may
+add to them. This block is a copy of the owner's `~/.claude/personal-rules.md` (and the matching
+block in `~/.codex/AGENTS.md`), kept here so every device that clones this repo gets it — change
+all three together.
+
+1. **Look for an existing open-source solution before building something new** (a tool, feature,
+   script or integration): search GitHub for a mature project that can be adapted to the need,
+   and check its licence and whether it is still maintained. Skip this for fixes and small edits
+   to existing code. Adding a dependency to a project still needs the user's OK.
+2. **Check the request before acting.** Look for wrong premises, logical jumps and missing
+   information. Don't just agree with the user: judge independently.
+   - Keep facts, guesses and opinions apart, and say which is which.
+   - Check numbers, names and conclusions against a source where you can; say when you could not.
+   - When you disagree, say so plainly, with the reason, the risk and another explanation.
+   - Point out variables, costs and biases the user may have missed.
+3. **Where files go.**
+   - Files you make or download for the user (reports, exports, downloaded zips, skill sources,
+     notes) go in `D:\Claude`, in a subfolder per topic.
+   - Put nothing else on the C drive. The exceptions are what only works on C (installed
+     programs, `~/.claude`, `~/.codex`, skills in `~/.claude/skills`), the project being worked on
+     (its files stay in its own folder), and temporary files the tool manages itself. Ask the user
+     before installing anything new on C.
+   - On a device with no D: drive (a Mac, Linux, a cloud session), ask the user where to put them.
+4. **Understand the goal before starting.** Be sure what the user wants and why. If the goal is
+   not clear, ask directly instead of guessing.
+<!-- personal-rules:end -->

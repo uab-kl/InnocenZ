@@ -20,6 +20,14 @@
 - DON'T USE for: basic generator syntax (`nx g @nx/react:app`), standard commands, things you already know
 - The `nx-generate` skill handles generator discovery internally - don't call nx_docs just to look up generator syntax
 
+# The owner's personal working rules — every project, every device (owner, 1 Dec 2026)
+
+They live in `AGENTS.md` (block `personal-rules`) so Codex, Cursor, Gemini and Claude all read
+ONE copy; imported here because Claude Code reads `CLAUDE.md`. GitHub-first for anything NEW,
+check the premise before acting, kept files go to `D:\Claude`, ask when the goal is unclear.
+
+@AGENTS.md
+
 # THE FIX RULES — run these on EVERY change (owner, 13 Sep 2026)
 
 **Stated by the owner as a standing instruction, for every device, every session, and
