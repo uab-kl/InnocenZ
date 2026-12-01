@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: aed993f6-53d2-4695-9554-c1646d82b25c
-  modified: 2026-09-07T04:28:39.938Z
+  modified: 2026-11-17T02:32:09.405Z
 ---
 
 **When something comes back empty, the first question is whether the instrument could have found it.**
@@ -44,6 +44,14 @@ Four instances on 3–4 Aug 2026, and two were published to the audit page as fa
   files conflicted (`UU`), two belonging to a concurrent session in the same worktree. Recovery
   needed `git restore --source=HEAD` — but only after PROVING those files were clean at HEAD, which
   is what made it a recovery rather than a second act of damage.
+- ⚠️ **A full web vitest run under CPU load drops WHOLE FILES and still exits 0 (17 Nov 2026).**
+  Run beside a browser sweep (three hidden frames each running a portal app, plus the dev server
+  compiling on first visit), `apps/web` reported `Test Files … (130)` and `(140)` while
+  `npx vitest list --filesOnly` collected **151**. The failures it did show were 5–7 s timeouts that
+  MOVED between runs (five one run, a different six the next) and all passed in isolation — the
+  signature of starvation, not regression. **Before trusting a suite total, compare the reported
+  file count with `vitest list --filesOnly`; run it with the browser parked and `--maxWorkers=4`;
+  re-run a failure ALONE before calling it either real or flaky.**
 
 **Why:** every one of these produced *confident* output. A grep with no hits, a file with no `fetch`,
 a SKIP line and a passing suite all look like answers, so they get written down as findings and — in

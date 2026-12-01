@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: 4d397639-ec88-47b6-904f-feb038ff76f4
-  modified: 2026-10-20T04:23:19.999Z
+  modified: 2026-11-04T03:31:45.154Z
 ---
 
 Owner, 15 Oct 2026, verbatim: *"from now if i at xhs reply remember the policy and help me to reply the comment  dont get banned also"*.
@@ -61,6 +61,33 @@ no 不在评论区… (implies another channel), no @ in a reply, ≤1 emoji, ro
 talk about the people in a video (only "视频为AI生成"), never answer as if the account were a staffing company or venue that
 uses the product, no claimed results/customers/dates/prices/Chinese UI/iPhone support. Night words are banned in notes too
 since 15 Oct: 今晚/几晚/晚上/每一晚/没得选/满场/场内 (sheet updated 06:42 UTC, change log row 40).
+
+**4 Nov 2026 — a SECOND account seen:** the owner showed rednote profile User6ADC4800 (ID 94517570373, IP 马来西亚,
+no bio) reading "Received a complaint that this account violated Community Guidelines. The content is unavailable", and asked
+"need create a new account to continue?". Advised: no new account (ban evasion; accounts are linked by phone/device), no
+rename (the penalty is on the ID), appeal once from the app, keep posting from the original 95991437173 if it still can.
+The 24 📕 notes (tabs v2 pr/agency/outlet shorts, column E rows 6–13) + 昵称/简介 passed a word check (12/12 planted
+faults caught) on Drive's 30 Oct version; the VIDEOS' on-screen words and looks were not checked.
+⚠️ **Same day, RedNote REFUSED that "clean" bio** 「门店和人力公司用的排班、考勤、对账软件」: "你提交的资料内容可能违反社区规范，
+请修改后重试或联系薯队长" (counter still "11.11前还可修改3次", so a refusal did not use a change). Our word list passed it, so
+the list is incomplete — a pass is not proof. Suspects, untested: 人力公司 (labour/recruitment), 软件 (promoting an
+off-platform app), or an account-level edit block. **→ It IS an account-level block:** minutes later the
+plain bio 「分享门店排班和对账的小方法」 and the plain name 「排班对账」 were BOTH refused with the same message (name counter
+"30天内可修改4次昵称，11.13前还可修改2次"). Owner told to stop editing and appeal (消息 → 通知/薯队长 → 申诉, or 我 → ☰ →
+帮助与客服 → 申诉/人工客服). Which account it was (94517570373 or 95991437173) was still unanswered. 人力公司 is in 22/24 📕 notes and 软件 in all 24 (the closing
+「仅作软件功能演示」 line), so whatever caught the bio may catch the notes too. Also the 6 V3 Chinese shorts SAY banned
+words (PR/经纪/佣金/酒水/KTV/今晚/WhatsApp) and 5 of 6 end on the contact card — the V3 tabs mark them "Not for RedNote".
+
+**V3 小红书 versions, draft 1 (4 Nov 2026; owner: "yes for chinese v3 , every 6 videos").** `Downloads\InnocenZ-v3-shorts\
+小红书-drafts\V3-小红书-scripts-draft-1.md` (+ `.json`, the checked data): per short old → new spoken lines, a logo-only ending
+(new end-card files endcard-<lane>-xhs.mov — never overwrite the delivered cards), screen changes, a 📕 note and open questions.
+Made by a 13-agent workflow (writer → adversarial reviewer per short → cross-short editor), then `check-v3.cjs` (13/13 planted
+faults; it reads only the 「…」 a screen change will SHOW and treats any quote already on screen as old) + an OCR coverage pass
+over the six delivered Chinese videos (every risky on-screen text named). Vocabulary: PR → 员工, agency → 公司 (PR lane) /
+合作公司 (outlet lane), venue → 门店, 订 → 排, no 人力 / 软件. Owner decisions pending before any new take: (1) her look —
+all six takes are night lounge + evening dress + champagne (recommended: daytime shop/office, plain clothes); (2) move made-up
+times to daytime; (3) real-app clips: blur heavily or RE-CAPTURE with clean sample data (recommended); (4) close on
+「先收藏起来啦～」 or silence; (5) small per-short items.
 
 **Never:** a second account, seeding comments, a VPN/China IP, "包过申诉" services, mass-deleting critical comments,
 arguing, or replying to dozens of comments within minutes with the same text. RedNote is for awareness until a

@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: efcdecd7-22b8-4478-b091-4c5c79c63a5e
-  modified: 2026-09-03T05:32:48.038Z
+  modified: 2026-11-17T05:11:20.816Z
 ---
 
 **6 Aug 2026.** Two surprises in one session, both about the working tree rather than the code.
@@ -28,6 +28,14 @@ work automatically.
   "the code was deleted".
 - A `tsc` or test failure may be another session's half-finished state. Say so instead of reporting
   it as breakage in your own change.
+- **Push a SHA, never a branch name (17 Nov 2026).** Asked to merge 2 verified commits, I ran
+  `git push origin jk:main` after ~15 minutes of checks — meanwhile a forked session had pulled
+  the merged PR and **committed its own slice on local `jk`**, so the push carried an unverified
+  commit onto `main` (it happened to pass when checked after; the owner had not asked for it).
+  Write the verified SHA down when checks start and push THAT: `git push origin <sha>:main`, after
+  re-reading `git log -1 jk` and `origin/main`. Also re-fetch before pushing — the PR had been
+  merged on GitHub mid-check, so the push was not even needed. A push to `main` does not deploy
+  here (`deploy.yml` = manual or `v*` / `staging-*` tags), and `ci.yml` runs only on PRs.
 
 ## TEST_SCRIPT.md line endings — ⚠️ THE FIX BELOW IS NOW INVERTED (re-measured 3 Sep 2026)
 

@@ -32,3 +32,21 @@ on). See [[innocenz-deploy-blockers]] and [[absent-evidence-is-about-the-instrum
 environment a run went to.
 **How to apply:** re-run the probe before claiming any fix is live; re-check repo visibility
 before committing anything personal to docs/ or seeds.
+
+**19 Nov 2026 — production has its OWN database; matching ids do NOT prove the same one.**
+innocenz.net's public `/auth/outlets` + `/auth/agencies` returned the same 8 venue / 5 agency
+uuids and names as `innocenz-test` (and its admin dashboard the same 5/8 counts), which looked
+like "same DB" — but one agency's logo key on live was the 9 Sep upload while `innocenz-test`
+holds the 10 Sep one, and live answers `r2PublicUrl` = cdn.innocenz.net (local is the r2.dev
+staging bucket). Production was SEEDED as a copy of the test data around 9-10 Sep and has
+diverged since: every org in it predates 11 Sep. Rows created later in `innocenz-test` (e.g. the
+owner's 11 Sep Finance memberships) are not in production — so the owner's live login goes
+straight to admin while the test DB says 4 choices. Live web was ≥ 16 Nov code on 19 Nov and its
+chooser rule is current. **How to apply:** to compare live vs test data, diff a field that
+CHANGED after the copy (logo keys, updated_at), never ids or counts.
+Owner chose (19 Nov) to COPY staging into live once (live held only our testing) — script
+`tools/deploy/copy-staging-to-production.sh` (commit 6d04c244), run by the server operator; it is
+not applied until TEST_SCRIPT §9 item 17 says so. ⚠️ CORRECTED same day: the production backend DOES migrate on start
+(main.ts, NODE_ENV=production: migrations → initRoles → seedRbac → initAdmin); a failed migration only
+logs a WARNING. Code + structure + role grants follow each deploy; DATA (rows) never does.
+Staging innocenz.duckdns.org served an expired TLS cert on 19 Nov.

@@ -137,7 +137,7 @@ Rules: `CLAUDE.md`. One line per file; the file holds the detail.
 - [Model column](model-column-without-migration-breaks-login.md) — no migration, no login · [Nitro cycle](nitro-chunk-cycle-kills-the-server.md) — green build, dead server
 - [Hoisting](hoisting-flip-broke-backend-types.md) — web bump broke backend · [NODE_ENV](root-env-node-env-leaks-into-tooling.md) — root .env broke builds
 - [Vite build](vite-build-was-a-development-build.md) — prod flag from NODE_ENV · [Biome](biome-scope-and-mobile-style.md) — apps/web only
-- [Shared checkout](shared-checkout-git-state-moves.md) — git state moves; CRLF · [Truncate](truncate-on-open-destroys-the-file.md) — encode, temp, replace
+- [Shared checkout](shared-checkout-git-state-moves.md) — git state moves; push a SHA; CRLF · [Truncate](truncate-on-open-destroys-the-file.md) — encode, temp, replace
 - [Remote sessions](read-remote-claude-session-history.md) — fetch via Chrome
 - [Shared ports](dev-ports-shared-with-other-projects.md) — another project on 3000/7777/8081: refuse it; kill only this checkout's processes
 ### The codebase, screen by screen

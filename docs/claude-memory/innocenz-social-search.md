@@ -83,3 +83,27 @@ solicitation risk). Instagram bio still says "Nightlife work, organised · See e
 "InnocenZ UAB" (username @innocenz_uab) — suggested Name "InnocenZ | Staff Scheduling" + a software bio. Website innocenz.net: only ~720 crawlable chars, no sitemap/schema, and a "Trusted on
 the floor of Skybar KL, Zouk, Marini's…" strip that must be removed unless real customers — developer work, repo is
 off-limits to me. Related: [[xhs-reply-policy]], [[v2-shorts-prompt-style-08oct]].
+
+**YouTube banner (28 Oct 2026, owner: "do a background for InnocenZ you tube channe;"):** `Downloads\InnocenZ-v2-shorts-part1\InnocenZ-youtube-banner-2560x1440.png` (1.4 MB), source `scratchpad/ytbanner/banner.html` + `render.cjs` (Playwright; fails if content leaves YouTube's 1546x423 safe area x 507-2053 / y 509-932 or the PNG > 6 MB; writes TV / desktop 2560x423 / phone 1546x423 check crops). Look = FB cover v2 / 小红书 v3: purple, gold Georgia wordmark, white "Staff scheduling & payroll, organised.", gold Outlets · Agencies · PRs · innocenz.net, Chinese line "经纪人 · 店主 · 公关 —— 排班、签到、结算，一个地方看清楚", round crown-Z logo, gold dust only outside the word area, no stage lights.
+
+**YouTube channel description (28 Oct 2026, owner: "description for you tube").** English paragraph + 中文 paragraph in ONE text
+(not "Add language"), so search reads both: what InnocenZ is for Agencies / Outlets / PRs (经纪人 / 店主 / 公关), one line per role
+taken from the six V3 captions' own claims, then the site, the owner's WhatsApp + email, United Allied Business, and the
+"情景演绎 · AI-generated · not a job offer" line. v2 (owner: "have the emoji ? or something attractful ?"): a 😩 problem hook line on top (EN + 中文, from PR-01's own lines), ✨ on the what-it-is line, role emojis 📱 PRs · 📋 Agencies · 🏪 Outlets (no drink / party emojis), 939 of 1,000 characters. Text: scratchpad `ytbanner/channel-description.txt`;
+`ytbanner/check-description.cjs` READS the BANNED / ZH_BANNED / OWN lists from `v3/tools/apply-captions.cjs` (never `require` it:
+that runs the pipeline step and writes the workbook JSON) and plants 3 breaks to prove it catches. The Links section (site, UAB,
+WhatsApp, Instagram, Facebook) was already filled by the owner; left as is.
+
+**FB + IG profile check (28 Oct 2026, owner: "fb ,and instagram anything need to change ?").** Page "InnocenZ" = profile.php?id=61594598134416
+(the URL YouTube links to; no @innocenzapp username yet); a PERSONAL profile "Innocenz Uab" (id 61594620031669, Petaling Jaya, 1 friend)
+runs it and carries the same 6 V2 reels. Told: a brand-named personal profile breaks Meta's real-name rule and can be disabled, taking
+the Page's only admin with it, so add a real person's own account as a full-control Page admin, then post from the Page only (never told
+to delete the profile). IG shows a grey "AI-generated profile" line where the category sits: suggested Category "Software Company" (the
+AI label goes on each post, not the account). Bios ("bars, lounges & staffing agencies") are the owner's 20 Oct approved version, left
+as is. I had told the owner "one video a day" for TikTok/YouTube; corrected to the sheet's 3–4 a week, never more than one a day.
+
+**V3 thumbnails (28 Oct 2026, owner on YouTube's frame picker: "how to select thumbnail ?").** `Downloads\InnocenZ-v2-shorts-part1\v3-thumbnails\V3-<id>-thumbnail.jpg`,
+1080x1920 JPG, 150-240 KB, frames of the -send files (= Drive -Latest; PR-01's download is byte-identical, 11,063,363 B): PR-01 2.6 s (face +
+我的班在哪个群?), AG-01 2.0 s (face), OUT-02 2.5 s (calculator, 三间agency三种算法), PR-02 REDONE 29 Oct (owner: "redo pr2 thumbnail", after choosing the full-person look for OUT-01): the plain 1.45 s frame, her worried face mid-question under 酒水单不见了 (the 已读不回 frames catch a pout); the receipts frame (3.0 s, 佣金也飞了) kept as V3-PR-02-thumbnail-scene.jpg, AG-02 2.5 s (两间店都在等她),
+OUT-01 REDONE (owner: "need person face emo expresion at problem statement"): her frustrated face at 4.4 s under the video's 才来5个? title, with the video's own 5/8 到了 · 差3位 card (12.5 s) over the chest, composed by `scratchpad/thumbs/out01-thumb.html` + `render-thumb.cjs`; then owner: "full people with face expression please" - the main file is now the PLAIN 4.4 s frame (whole upper body, no card), the card version kept as `V3-OUT-01-thumbnail-card.jpg`; told once that a low-neckline thumbnail can cut YouTube reach. The four revealing-outfit shorts get a NO-PERSON problem-scene frame: YouTube's thumbnail rules are stricter than
+its video rules. YouTube's own "Select from video" offers only 3 phone-POV frames. I had said desktop can't set a Shorts thumbnail: wrong, it can.

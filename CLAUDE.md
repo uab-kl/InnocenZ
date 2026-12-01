@@ -74,7 +74,9 @@ node tools/scripts/sync-claude-memory.mjs          # union both ways, then rebui
 node tools/scripts/sync-claude-memory.mjs --check  # report drift only, exit 1 if any
 ```
 
-On a new machine: `git pull`, then run it — it creates the native folder and fills it.
+On a new machine: `git pull origin jk` (the newest work may not be on `main` yet), then run it — it
+creates the native folder and fills it — then read `TEST_SCRIPT.md` §9 **▶ RESUME HERE** before anything else:
+it says what was in flight, what the owner has already answered (never ask those again) and what waits on them.
 
 ⚠️ **Never hand-copy into a folder name written down somewhere.** Claude Code names the native
 folder after the repo's ABSOLUTE PATH, `:` and every separator replaced by `-`, so this machine's

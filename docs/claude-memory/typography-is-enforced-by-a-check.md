@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: 56e815c6-b57f-4a32-9edf-e106a56c93b6
-  modified: 2026-09-08T05:12:03.158Z
+  modified: 2026-11-17T03:12:23.680Z
 ---
 
 Portal typography is enforced by a script, not by good intentions. Run it on any change touching
@@ -38,3 +38,16 @@ container-query sizes), never by disabling the check.
 ⚠️ It reads the SOURCE, so it does not replace measuring the rendered page — the 7 Sep bugs were all
 found with `getComputedStyle` in a live browser. See [[portal-clickthrough-30jul]] and
 [[absent-evidence-is-about-the-instrument]].
+
+**STANDING (owner, 17 Nov 2026): "no too much suddenly big and small on font size" · "for the website
+all roles must follow the same font size."** The owner reads size JUMPS, not token names. ONE ladder for
+every role on the website, measured on the rendered page: **16 · 20 · 24** in admin, agency AND outlet
+(body 16, section titles 20, page titles 24). Admin's small step was 14 until the same day; now 16.
+The check now scans admin too and RUNS IN CI (both added 17 Nov — before that it saw only
+agency/outlet and ran only when someone remembered, which is how admin drifted to SEVEN sizes).
+Rendered strays the check cannot see (several competing rules, `!important`) are settled in ONE block
+at the end of `approved-portal-design.css` (portals) and one `@layer utilities` rule in
+`admin-design.css` (admin, named sizes included). Measure with
+`getComputedStyle` over every visible text element and list any size off the ladder — that is how
+the 17 Nov strays were found (a `22px !important` link, one label sized by SEVEN rules, a time line
+at `0.875em` of a 12px cell). Count badges inside small pills are the one accepted exception.
