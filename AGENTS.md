@@ -47,7 +47,14 @@ all three together.
      programs, `~/.claude`, `~/.codex`, skills in `~/.claude/skills`), the project being worked on
      (its files stay in its own folder), and temporary files the tool manages itself. Ask the user
      before installing anything new on C.
-   - On a device with no D: drive (a Mac, Linux, a cloud session), ask the user where to put them.
+   - On a Windows PC with no D: drive (the first PC, `ganji`), use `C:\Claude` instead — the user's
+     own first wording. Don't ask.
+   - On a Mac, Linux or a cloud session, ask the user where to put them.
 4. **Understand the goal before starting.** Be sure what the user wants and why. If the goal is
    not clear, ask directly instead of guessing.
+5. **Every change: mind the UI/UX look and feel, not only that it works** (2 Dec 2026). For any
+   screen, sheet, document or message people use: match the look around it, keep it simple to use
+   (one clear main action, short plain words, nothing crowded), check it fits a phone as well as a
+   desktop, and actually look at the result (a screenshot or the real page) before calling it done.
+   Say what was looked at and what was not.
 <!-- personal-rules:end -->

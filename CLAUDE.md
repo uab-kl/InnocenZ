@@ -24,7 +24,8 @@
 
 They live in `AGENTS.md` (block `personal-rules`) so Codex, Cursor, Gemini and Claude all read
 ONE copy; imported here because Claude Code reads `CLAUDE.md`. GitHub-first for anything NEW,
-check the premise before acting, kept files go to `D:\Claude`, ask when the goal is unclear.
+check the premise before acting, kept files go to `D:\Claude` (`C:\Claude` on the PC with no D:),
+ask when the goal is unclear, and look at the UI/UX result of every change before calling it done.
 
 @AGENTS.md
 
