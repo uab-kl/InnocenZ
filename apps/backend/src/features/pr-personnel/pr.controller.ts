@@ -5,8 +5,10 @@ import type { AgencyOutletRepository } from '@/features/agency/agency-outlet.rep
 import { PrRepositoryClass } from './pr.repository';
 import { AgencyMemberRepositoryClass } from '@/features/agency/agency-member.repository';
 import {
+  AGENCY_PR_JOIN_SORTS,
   AgencyPrRepository,
   type AgencyPrEnriched,
+  type AgencyPrJoinSort,
 } from '@/features/agency/agency-pr.repository';
 import { OutletMemberRepositoryClass } from '@/features/outlet/outlet-member.repository';
 import { AuthRepositoryClass } from '@/features/auth/auth.repository';
@@ -617,10 +619,30 @@ export class PrControllerClass {
 
       // Agency roster: agency_pr ⋈ user ⋈ user_profile. No `pr` table — id === userId.
       if (scope.agencyId && !scope.isAdmin) {
+        // Optional join-date order, applied in the query BEFORE the in-memory
+        // filter and paging below so every page keeps one stable order. No
+        // `sort` keeps username order for the shared-roster callers.
+        const rawSort = req.query.sort;
+        let sort: AgencyPrJoinSort | undefined;
+        if (rawSort !== undefined && rawSort !== '') {
+          if (
+            typeof rawSort !== 'string' ||
+            !(AGENCY_PR_JOIN_SORTS as readonly string[]).includes(rawSort)
+          ) {
+            return res.status(400).json({
+              success: false,
+              message: `Invalid sort. Use one of: ${AGENCY_PR_JOIN_SORTS.join(', ')}`,
+              data: null,
+            });
+          }
+          sort = rawSort as AgencyPrJoinSort;
+        }
+
         const members = await this.agencyPrRepository.listByAgency(
           scope.agencyId,
           {
             search: req.query.name as string | undefined,
+            sort,
           },
         );
 

@@ -1198,6 +1198,11 @@ export interface AgencyManagedPR {
 	 */
 	hasPassword?: boolean;
 	tiedSince?: string;
+	/**
+	 * When the PR joined THIS agency — the membership row's `created_at`
+	 * (ISO). Distinct from `tiedSince`, which prefers the approval date.
+	 */
+	joinedAt?: string;
 	/** Employment arrangement — "commissionOnly" earns no basic wage. Defaults to basic. */
 	payClass?: PrPayClass;
 	/**

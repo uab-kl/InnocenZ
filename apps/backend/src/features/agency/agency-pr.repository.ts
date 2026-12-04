@@ -1,4 +1,4 @@
-import { and, eq, gte, ilike, inArray, isNull, ne, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, ilike, inArray, isNull, ne, or, sql } from 'drizzle-orm';
 import { db } from '@/db/index';
 import { AgencyTable } from '@/features/agency/agency.model';
 import {
@@ -25,6 +25,18 @@ import { logger } from '@/util/logger';
  * 0085). `main.pr` is gone (0089): identity is read straight off `user` /
  * `user_profile` here — never through a `pr` row, which no longer exists.
  */
+
+/**
+ * Join-date order for an agency's PR list. "Joined" is when the membership row
+ * was created (`agency_pr.created_at`). Omitted means the username order every
+ * shared-roster caller (roster grid, auto-assign, Approvals) relies on.
+ */
+export type AgencyPrJoinSort = 'joined_at_desc' | 'joined_at_asc';
+
+export const AGENCY_PR_JOIN_SORTS: readonly AgencyPrJoinSort[] = [
+  'joined_at_desc',
+  'joined_at_asc',
+];
 
 /** One agency a PR account belongs to. */
 export type PrAgencyLink = {
@@ -215,7 +227,11 @@ export class AgencyPrRepository {
   /** This agency's linked PR accounts, optionally narrowed by approval / search. */
   async listByAgency(
     agencyId: string,
-    options: { approveStatus?: AgencyPrApproveStatus; search?: string } = {},
+    options: {
+      approveStatus?: AgencyPrApproveStatus;
+      search?: string;
+      sort?: AgencyPrJoinSort;
+    } = {},
   ): Promise<AgencyPrEnriched[]> {
     try {
       const conditions = [eq(AgencyPrTable.agencyId, agencyId)];
@@ -283,7 +299,15 @@ export class AgencyPrRepository {
         .innerJoin(UserTable, eq(UserTable.id, AgencyPrTable.userId))
         .leftJoin(UserProfileTable, eq(UserProfileTable.userId, AgencyPrTable.userId))
         .where(and(...conditions))
-        .orderBy(UserTable.username);
+        .orderBy(
+          // Join date in the database, with the membership id as a stable
+          // tie-breaker so equal timestamps never swap between pages.
+          ...(options.sort === 'joined_at_desc'
+            ? [desc(AgencyPrTable.createdAt), desc(AgencyPrTable.id)]
+            : options.sort === 'joined_at_asc'
+              ? [asc(AgencyPrTable.createdAt), asc(AgencyPrTable.id)]
+              : [asc(UserTable.username)]),
+        );
 
       // `agency_pr` is unique on (agencyId, userId) — one row per user
       // already, no drifted-duplicate `pr` rows to collapse anymore. `prId`

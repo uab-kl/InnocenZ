@@ -39,7 +39,6 @@ import {
 	collectAgencyPrLanguages,
 	languagesFromPr,
 	resolveAgencyPrPhoto,
-	sortAgencyPrsByName,
 } from "@agency-portal/lib/agency-demo";
 import { formatPayeeLabel } from "@agency-portal/lib/agency-payroll";
 import {
@@ -94,6 +93,7 @@ import { usePortalLocale } from "@/lib/portal-i18n/context";
 import { fill } from "@/lib/portal-i18n/fill";
 import { languageLabel, raceLabel } from "@/lib/portal-i18n/language-label";
 import type { PortalTranslations } from "@/lib/portal-i18n/translations";
+import type { PrPersonnelJoinSort } from "@/services/pr-personnel";
 import "./agency-management-design.css";
 
 /** How many shifts the card shows. Content, not styling — leave it at 3. */
@@ -299,6 +299,11 @@ function AgencyManagePRs() {
 	const navigate = useNavigate({ from: "/agency/prs" });
 	// Manage-PR reads real backend PRs (mapped to the demo shape) and writes the
 	// backend-backed actions; demo-only sections below still read the demo store.
+	// Join-date order comes from the DATABASE (GET /pr?sort=), newest first by
+	// default, under its own query key so the shared roster keeps name order.
+	const [joinSort, setJoinSort] =
+		useState<PrPersonnelJoinSort>("joined_at_desc");
+	const joinSortSelectId = useId();
 	const {
 		prs: agencyPRs,
 		saveProfile: updateAgencyPrProfile,
@@ -308,7 +313,7 @@ function AgencyManagePRs() {
 		detachRequestFor,
 		requestingDetach,
 		saving: savingAgencyPr,
-	} = useAgencyPrs();
+	} = useAgencyPrs({ sort: joinSort });
 	const shiftHistory = useStore((s) => s.shiftHistory);
 	// Real ratings an outlet left on this agency's PRs. Written to the `rating`
 	// table since the rate sheet shipped, but never read back until now — a real
@@ -393,10 +398,11 @@ function AgencyManagePRs() {
 		[agencyPRs],
 	);
 
+	// No client-side re-sort: `agencyPRs` arrives in the database's join-date
+	// order, and filtering keeps that order.
 	const filtered = useMemo(
 		() =>
-			sortAgencyPrsByName(
-				agencyPRs.filter((p) => {
+			agencyPRs.filter((p) => {
 					if (p.detached) return false;
 					if (nameQuery.trim()) {
 						const label = formatPayeeLabel(p.name, p.icName).toLowerCase();
@@ -420,7 +426,6 @@ function AgencyManagePRs() {
 					if (expMin && (p.yearsExp ?? 0) < Number(expMin)) return false;
 					return true;
 				}),
-			),
 		[
 			agencyPRs,
 			ratings,
@@ -790,6 +795,29 @@ function AgencyManagePRs() {
 					</div>
 
 					<div className="iz-roster-filterbar__row">
+						<label
+							htmlFor={joinSortSelectId}
+							className="iz-roster-filterbar__field"
+						>
+							<span className="iz-roster-filterbar__label">
+								{t.managePr.joinDate}
+							</span>
+							<IzSelect
+								id={joinSortSelectId}
+								block
+								value={joinSort}
+								onChange={(e) =>
+									setJoinSort(e.target.value as PrPersonnelJoinSort)
+								}
+							>
+								<option value="joined_at_desc">
+									{t.managePr.joinedNewestFirst}
+								</option>
+								<option value="joined_at_asc">
+									{t.managePr.joinedOldestFirst}
+								</option>
+							</IzSelect>
+						</label>
 						<label className="iz-roster-filterbar__field">
 							<span className="iz-roster-filterbar__label">
 								{t.filters.name}
