@@ -1806,22 +1806,18 @@ export class PrControllerClass {
         message:
           typeof req.body?.message === 'string' ? req.body.message : null,
       });
-      return res
-        .status(outcome.status)
-        .json({
-          success: outcome.ok,
-          message: outcome.message,
-          data: outcome.data ?? null,
-        });
+      return res.status(outcome.status).json({
+        success: outcome.ok,
+        message: outcome.message,
+        data: outcome.data ?? null,
+      });
     } catch (error) {
       logger.error('[PrController.requestDetach] Error:', error);
-      res
-        .status(500)
-        .json({
-          success: false,
-          message: Error.INTERNAL_SERVER_ERROR,
-          data: null,
-        });
+      res.status(500).json({
+        success: false,
+        message: Error.INTERNAL_SERVER_ERROR,
+        data: null,
+      });
     }
   }
 
@@ -1841,13 +1837,11 @@ export class PrControllerClass {
       return res.status(200).json({ success: true, message: 'OK', data: rows });
     } catch (error) {
       logger.error('[PrController.listMyDetachRequests] Error:', error);
-      res
-        .status(500)
-        .json({
-          success: false,
-          message: Error.INTERNAL_SERVER_ERROR,
-          data: null,
-        });
+      res.status(500).json({
+        success: false,
+        message: Error.INTERNAL_SERVER_ERROR,
+        data: null,
+      });
     }
   }
 
