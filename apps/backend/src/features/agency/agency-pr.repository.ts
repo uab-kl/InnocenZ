@@ -1,4 +1,16 @@
-import { and, eq, gte, ilike, inArray, isNull, ne, or, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  ilike,
+  inArray,
+  isNull,
+  ne,
+  or,
+  sql,
+} from 'drizzle-orm';
 import { db } from '@/db/index';
 import { AgencyTable } from '@/features/agency/agency.model';
 import {
@@ -25,6 +37,18 @@ import { logger } from '@/util/logger';
  * 0085). `main.pr` is gone (0089): identity is read straight off `user` /
  * `user_profile` here — never through a `pr` row, which no longer exists.
  */
+
+/**
+ * Join-date order for an agency's PR list. "Joined" is when the membership row
+ * was created (`agency_pr.created_at`). Omitted means the username order every
+ * shared-roster caller (roster grid, auto-assign, Approvals) relies on.
+ */
+export type AgencyPrJoinSort = 'joined_at_desc' | 'joined_at_asc';
+
+export const AGENCY_PR_JOIN_SORTS: readonly AgencyPrJoinSort[] = [
+  'joined_at_desc',
+  'joined_at_asc',
+];
 
 /** One agency a PR account belongs to. */
 export type PrAgencyLink = {
@@ -131,7 +155,10 @@ export class AgencyPrRepository {
    * `pending` and `rejected` links are excluded on purpose: an applicant the
    * agency has not accepted is not theirs to message.
    */
-  async listApprovedUserIdsIn(agencyId: string, userIds: string[]): Promise<string[]> {
+  async listApprovedUserIdsIn(
+    agencyId: string,
+    userIds: string[],
+  ): Promise<string[]> {
     if (userIds.length === 0) return [];
 
     try {
@@ -215,7 +242,11 @@ export class AgencyPrRepository {
   /** This agency's linked PR accounts, optionally narrowed by approval / search. */
   async listByAgency(
     agencyId: string,
-    options: { approveStatus?: AgencyPrApproveStatus; search?: string } = {},
+    options: {
+      approveStatus?: AgencyPrApproveStatus;
+      search?: string;
+      sort?: AgencyPrJoinSort;
+    } = {},
   ): Promise<AgencyPrEnriched[]> {
     try {
       const conditions = [eq(AgencyPrTable.agencyId, agencyId)];
@@ -281,9 +312,20 @@ export class AgencyPrRepository {
         })
         .from(AgencyPrTable)
         .innerJoin(UserTable, eq(UserTable.id, AgencyPrTable.userId))
-        .leftJoin(UserProfileTable, eq(UserProfileTable.userId, AgencyPrTable.userId))
+        .leftJoin(
+          UserProfileTable,
+          eq(UserProfileTable.userId, AgencyPrTable.userId),
+        )
         .where(and(...conditions))
-        .orderBy(UserTable.username);
+        .orderBy(
+          // Join date in the database, with the membership id as a stable
+          // tie-breaker so equal timestamps never swap between pages.
+          ...(options.sort === 'joined_at_desc'
+            ? [desc(AgencyPrTable.createdAt), desc(AgencyPrTable.id)]
+            : options.sort === 'joined_at_asc'
+              ? [asc(AgencyPrTable.createdAt), asc(AgencyPrTable.id)]
+              : [asc(UserTable.username)]),
+        );
 
       // `agency_pr` is unique on (agencyId, userId) — one row per user
       // already, no drifted-duplicate `pr` rows to collapse anymore. `prId`
@@ -314,7 +356,10 @@ export class AgencyPrRepository {
         .where(inArray(AgencyTable.id, agencyIds));
       return rows.map((row) => row.id);
     } catch (error) {
-      logger.error('[AgencyPrRepository.filterExistingAgencyIds] Error:', error);
+      logger.error(
+        '[AgencyPrRepository.filterExistingAgencyIds] Error:',
+        error,
+      );
       return [];
     }
   }
@@ -361,7 +406,10 @@ export class AgencyPrRepository {
   /** Every agency_pr row for one user account. */
   async listByUser(userId: string): Promise<AgencyPrType[]> {
     try {
-      return await db.select().from(AgencyPrTable).where(eq(AgencyPrTable.userId, userId));
+      return await db
+        .select()
+        .from(AgencyPrTable)
+        .where(eq(AgencyPrTable.userId, userId));
     } catch (error) {
       logger.error('[AgencyPrRepository.listByUser] Error:', error);
       return [];
@@ -404,9 +452,18 @@ export class AgencyPrRepository {
       );
 
       const unpaid = await db
-        .select({ voucherNo: PaymentVoucherTable.voucherNo, status: PaymentVoucherTable.status })
+        .select({
+          voucherNo: PaymentVoucherTable.voucherNo,
+          status: PaymentVoucherTable.status,
+        })
         .from(PaymentVoucherTable)
-        .where(and(eq(PaymentVoucherTable.agencyId, agencyId), payee, ne(PaymentVoucherTable.status, 'paid')));
+        .where(
+          and(
+            eq(PaymentVoucherTable.agencyId, agencyId),
+            payee,
+            ne(PaymentVoucherTable.status, 'paid'),
+          ),
+        );
       if (unpaid.length > 0) {
         const count = `${unpaid.length} unpaid payment voucher${unpaid.length === 1 ? '' : 's'}`;
         // Named for the AGENCY only. The PR sees the count alone: they cannot
@@ -429,9 +486,16 @@ export class AgencyPrRepository {
       const [openDisputes] = await db
         .select({ count: sql<number>`count(*)::int` })
         .from(PaymentVoucherDisputeTable)
-        .innerJoin(PaymentVoucherTable, eq(PaymentVoucherDisputeTable.voucherId, PaymentVoucherTable.id))
+        .innerJoin(
+          PaymentVoucherTable,
+          eq(PaymentVoucherDisputeTable.voucherId, PaymentVoucherTable.id),
+        )
         .where(
-          and(eq(PaymentVoucherTable.agencyId, agencyId), payee, isNull(PaymentVoucherDisputeTable.outcome)),
+          and(
+            eq(PaymentVoucherTable.agencyId, agencyId),
+            payee,
+            isNull(PaymentVoucherDisputeTable.outcome),
+          ),
         );
       if ((openDisputes?.count ?? 0) > 0) {
         blockers.push(
@@ -441,7 +505,9 @@ export class AgencyPrRepository {
 
       // "Today" in the outlets' own timezone. UTC would roll the date back
       // before 8am MYT and misjudge tonight's shift.
-      const todayIso = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' });
+      const todayIso = new Date().toLocaleDateString('en-CA', {
+        timeZone: 'Asia/Kuala_Lumpur',
+      });
       const [activeShifts] = await db
         .select({ count: sql<number>`count(*)::int` })
         .from(ShiftAssignmentTable)
@@ -453,7 +519,11 @@ export class AgencyPrRepository {
               eq(ShiftAssignmentTable.userId, userId),
               eq(ShiftAssignmentTable.prId, userId),
             ),
-            inArray(ShiftAssignmentTable.status, ['assigned', 'confirmed', 'leave_pending']),
+            inArray(ShiftAssignmentTable.status, [
+              'assigned',
+              'confirmed',
+              'leave_pending',
+            ]),
             or(
               gte(ShiftTable.shiftDate, todayIso),
               and(
@@ -498,7 +568,11 @@ export class AgencyPrRepository {
    *     insert; the old code silently skipped these, so re-joining an agency
    *     you once left was a no-op that looked like a bug).
    */
-  async syncLinksForUser(userId: string, agencyIds: string[], actor: string): Promise<void> {
+  async syncLinksForUser(
+    userId: string,
+    agencyIds: string[],
+    actor: string,
+  ): Promise<void> {
     const wanted = [...new Set(agencyIds)];
     try {
       await db.transaction(async (tx) => {
@@ -511,18 +585,22 @@ export class AgencyPrRepository {
           .filter(
             (row) =>
               !wanted.includes(row.agencyId) &&
-              (row.approveStatus === 'pending' || row.approveStatus === 'rejected'),
+              (row.approveStatus === 'pending' ||
+                row.approveStatus === 'rejected'),
           )
           .map((row) => row.id);
         if (stale.length > 0) {
-          await tx.delete(AgencyPrTable).where(inArray(AgencyPrTable.id, stale));
+          await tx
+            .delete(AgencyPrTable)
+            .where(inArray(AgencyPrTable.id, stale));
         }
 
         const rejoin = existing
           .filter(
             (row) =>
               wanted.includes(row.agencyId) &&
-              (row.approveStatus === 'left' || row.approveStatus === 'rejected'),
+              (row.approveStatus === 'left' ||
+                row.approveStatus === 'rejected'),
           )
           .map((row) => row.id);
         if (rejoin.length > 0) {
@@ -558,7 +636,11 @@ export class AgencyPrRepository {
   }
 
   /** @deprecated Use syncLinksForUser — `prId` is `userId` post-cutover. */
-  async syncLinksForPr(prId: string, agencyIds: string[], actor: string): Promise<void> {
+  async syncLinksForPr(
+    prId: string,
+    agencyIds: string[],
+    actor: string,
+  ): Promise<void> {
     return this.syncLinksForUser(prId, agencyIds, actor);
   }
 
@@ -630,7 +712,11 @@ export class AgencyPrRepository {
   async updateMembership(
     agencyId: string,
     userId: string,
-    data: { tier?: PrTier; approveStatus?: AgencyPrApproveStatus; rejectReason?: string | null },
+    data: {
+      tier?: PrTier;
+      approveStatus?: AgencyPrApproveStatus;
+      rejectReason?: string | null;
+    },
     actor: string,
   ): Promise<AgencyPrType | null> {
     try {
@@ -639,11 +725,18 @@ export class AgencyPrRepository {
         .set({
           ...(data.tier ? { tier: data.tier } : {}),
           ...(data.approveStatus ? { approveStatus: data.approveStatus } : {}),
-          ...(data.rejectReason !== undefined ? { rejectReason: data.rejectReason } : {}),
+          ...(data.rejectReason !== undefined
+            ? { rejectReason: data.rejectReason }
+            : {}),
           updatedAt: new Date(),
           updatedBy: actor,
         })
-        .where(and(eq(AgencyPrTable.agencyId, agencyId), eq(AgencyPrTable.userId, userId)))
+        .where(
+          and(
+            eq(AgencyPrTable.agencyId, agencyId),
+            eq(AgencyPrTable.userId, userId),
+          ),
+        )
         .returning();
       return row ?? null;
     } catch (error) {
@@ -698,7 +791,7 @@ export class AgencyPrRepository {
         .set({
           approveStatus,
           rejectReason:
-            rejectReason !== undefined ? (rejectReason?.trim() || null) : null,
+            rejectReason !== undefined ? rejectReason?.trim() || null : null,
           updatedAt: new Date(),
           updatedBy: actor,
         })

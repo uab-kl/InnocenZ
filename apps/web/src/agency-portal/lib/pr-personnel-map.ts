@@ -167,6 +167,9 @@ export function managedPrFromBackend(pr: PrPersonnel): AgencyManagedPR {
 		// was always offered. `createdAt` (the membership row's) is the same
 		// fallback the server and the back-fill use: the earliest it can be.
 		tiedSince: pr.approvedAt ?? pr.createdAt,
+		// Join date — `agency_pr.created_at` on the agency path, the same column
+		// GET /pr?sort=joined_at_* orders by.
+		joinedAt: pr.createdAt,
 		// Only `true` locks the editor's Mobile / Email; absent stays editable.
 		hasPassword: pr.hasPassword === true,
 	};

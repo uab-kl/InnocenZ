@@ -5,8 +5,10 @@ import type { AgencyOutletRepository } from '@/features/agency/agency-outlet.rep
 import { PrRepositoryClass } from './pr.repository';
 import { AgencyMemberRepositoryClass } from '@/features/agency/agency-member.repository';
 import {
+  AGENCY_PR_JOIN_SORTS,
   AgencyPrRepository,
   type AgencyPrEnriched,
+  type AgencyPrJoinSort,
 } from '@/features/agency/agency-pr.repository';
 import { OutletMemberRepositoryClass } from '@/features/outlet/outlet-member.repository';
 import { AuthRepositoryClass } from '@/features/auth/auth.repository';
@@ -19,7 +21,10 @@ import { Error } from '@/error/index';
 import { paramId, uuidParam } from '@/util/params';
 import { getActor } from '@/util/actor';
 import { logger } from '@/util/logger';
-import { redactPrRowForOutlet, redactPrRowsForOutlet } from '@/util/outlet-redaction';
+import {
+  redactPrRowForOutlet,
+  redactPrRowsForOutlet,
+} from '@/util/outlet-redaction';
 import { CreatePrSchema, UpdatePrSchema } from '@/schema/pr.schema';
 import { PrFilter, PrStatus, PrTier, type PrWithProfileType } from './pr.model';
 import { AgencyPenaltyRuleRepositoryClass } from '@/features/agency/agency-penalty-rule.repository.js';
@@ -33,7 +38,10 @@ import {
 } from './pr-write-rules.js';
 import { EMPTY_PR_STATS, loadPrStats } from './pr-stats.js';
 import { loadPrKpiScores } from './pr-kpi.js';
-import { listOpenDetachRequests, type PrDetachRequestService } from './pr-detach-request.js';
+import {
+  listOpenDetachRequests,
+  type PrDetachRequestService,
+} from './pr-detach-request.js';
 import { derivedAge } from './ic-dob.js';
 import {
   refreshStoredComcard,
@@ -61,7 +69,8 @@ const MAX_PAGE_SIZE = 100;
  * Only a uuid can be looked up as an agency member — handing a label to the
  * uuid column is a cast error, not an empty result.
  */
-const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_SHAPE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The account fields the sign-in contact decision reads. */
 type SignInContactAccount = {
@@ -77,7 +86,9 @@ type SignInContactAccount = {
  * an agency is that agency's own fact; an outlet books the person and needs
  * nothing of it. Same reasoning that keeps `stats` and `kpiScore` off its rows.
  */
-function withoutTieDate<T extends { approvedAt?: unknown }>(row: T): Omit<T, 'approvedAt'> {
+function withoutTieDate<T extends { approvedAt?: unknown }>(
+  row: T,
+): Omit<T, 'approvedAt'> {
   const { approvedAt: _omitted, ...rest } = row;
   return rest;
 }
@@ -228,7 +239,10 @@ function parsePaging(req: Request): { page: number; pageSize: number } {
  * on the roster of an agency you cannot book from" — falling back to the full
  * set would answer a question nobody asked with data the caller filtered out.
  */
-export function narrowToRequestedAgencies(bookable: string[], raw: unknown): string[] {
+export function narrowToRequestedAgencies(
+  bookable: string[],
+  raw: unknown,
+): string[] {
   const requested = (
     typeof raw === 'string' ? raw.split(',') : Array.isArray(raw) ? raw : []
   )
@@ -590,7 +604,9 @@ export class PrControllerClass {
    * De-duplicated because a multi-venue operator's outlets commonly share
    * agencies, and the same agency twice would widen nothing but cost a scan.
    */
-  private async resolveBookableAgencyIds(outletIds: string[]): Promise<string[]> {
+  private async resolveBookableAgencyIds(
+    outletIds: string[],
+  ): Promise<string[]> {
     if (outletIds.length === 0) return [];
     const perOutlet = await Promise.all(
       outletIds.map((outletId) =>
@@ -617,10 +633,30 @@ export class PrControllerClass {
 
       // Agency roster: agency_pr ⋈ user ⋈ user_profile. No `pr` table — id === userId.
       if (scope.agencyId && !scope.isAdmin) {
+        // Optional join-date order, applied in the query BEFORE the in-memory
+        // filter and paging below so every page keeps one stable order. No
+        // `sort` keeps username order for the shared-roster callers.
+        const rawSort = req.query.sort;
+        let sort: AgencyPrJoinSort | undefined;
+        if (rawSort !== undefined && rawSort !== '') {
+          if (
+            typeof rawSort !== 'string' ||
+            !(AGENCY_PR_JOIN_SORTS as readonly string[]).includes(rawSort)
+          ) {
+            return res.status(400).json({
+              success: false,
+              message: `Invalid sort. Use one of: ${AGENCY_PR_JOIN_SORTS.join(', ')}`,
+              data: null,
+            });
+          }
+          sort = rawSort as AgencyPrJoinSort;
+        }
+
         const members = await this.agencyPrRepository.listByAgency(
           scope.agencyId,
           {
             search: req.query.name as string | undefined,
+            sort,
           },
         );
 
@@ -754,7 +790,9 @@ export class PrControllerClass {
       // told, whether a PR has activated their account.
       const withPassword = isOutletCaller
         ? null
-        : await this.prRepository.listUserIdsWithPassword(prs.map((pr) => pr.userId));
+        : await this.prRepository.listUserIdsWithPassword(
+            prs.map((pr) => pr.userId),
+          );
       res.status(200).json({
         success: true,
         message: 'OK',
@@ -770,7 +808,9 @@ export class PrControllerClass {
               stats: stats.get(pr.id) ?? EMPTY_PR_STATS,
               kpiScore: kpiScores?.get(pr.id) ?? null,
             }))
-          : (req.redactIdentityDocs ? redactPrRowsForOutlet(prs) : prs).map(withoutTieDate),
+          : (req.redactIdentityDocs ? redactPrRowsForOutlet(prs) : prs).map(
+              withoutTieDate,
+            ),
         pagination: {
           page,
           pageSize,
@@ -809,7 +849,11 @@ export class PrControllerClass {
     res: Response,
     id: string,
     opts: { forWrite: boolean },
-  ): Promise<{ pr: PrWithProfileType; agencyId: string; isAdmin: boolean } | null> {
+  ): Promise<{
+    pr: PrWithProfileType;
+    agencyId: string;
+    isAdmin: boolean;
+  } | null> {
     const notFound = () => {
       res
         .status(404)
@@ -907,7 +951,11 @@ export class PrControllerClass {
     const patch = signInContactChanges(account, requested);
     if (Object.keys(patch).length === 0) return { ok: true, patch };
     if (isActivatedAccount(account)) {
-      return { ok: false, status: 403, message: SIGN_IN_CONTACT_MESSAGES.notYours };
+      return {
+        ok: false,
+        status: 403,
+        message: SIGN_IN_CONTACT_MESSAGES.notYours,
+      };
     }
     if (!caller.isAdmin) {
       const creatorAgencyIds = UUID_SHAPE.test(account.createdBy)
@@ -925,7 +973,11 @@ export class PrControllerClass {
           rosterAgencyIds,
         })
       ) {
-        return { ok: false, status: 403, message: SIGN_IN_CONTACT_MESSAGES.notYours };
+        return {
+          ok: false,
+          status: 403,
+          message: SIGN_IN_CONTACT_MESSAGES.notYours,
+        };
       }
     }
     if (patch.email) {
@@ -934,13 +986,21 @@ export class PrControllerClass {
         patch.email,
       );
       if (holder && holder.id !== account.id) {
-        return { ok: false, status: 409, message: SIGN_IN_CONTACT_MESSAGES.emailTaken };
+        return {
+          ok: false,
+          status: 409,
+          message: SIGN_IN_CONTACT_MESSAGES.emailTaken,
+        };
       }
     }
     if (patch.phoneNum) {
       const holder = await this.findAccountByPhone(patch.phoneNum);
       if (holder && holder.id !== account.id) {
-        return { ok: false, status: 409, message: SIGN_IN_CONTACT_MESSAGES.phoneTaken };
+        return {
+          ok: false,
+          status: 409,
+          message: SIGN_IN_CONTACT_MESSAGES.phoneTaken,
+        };
       }
     }
     return { ok: true, patch };
@@ -960,11 +1020,18 @@ export class PrControllerClass {
   private async findAccountByPhone(typed: string) {
     const [primary, ...fallbacks] = signInPhoneLookupForms(typed);
     if (!primary) return null;
-    const found = await this.userRepository.getUserByLoginMethod('phone', primary);
+    const found = await this.userRepository.getUserByLoginMethod(
+      'phone',
+      primary,
+    );
     if (found) return found;
     for (const form of fallbacks) {
-      const candidate = await this.userRepository.getUserByLoginMethod('phone', form);
-      if (candidate && sameSignInPhone(candidate.phoneNum, typed)) return candidate;
+      const candidate = await this.userRepository.getUserByLoginMethod(
+        'phone',
+        form,
+      );
+      if (candidate && sameSignInPhone(candidate.phoneNum, typed))
+        return candidate;
     }
     return null;
   }
@@ -981,7 +1048,11 @@ export class PrControllerClass {
     actor: string,
   ): Promise<{ status: 403 | 409; message: string } | null> {
     if (Object.keys(patch).length === 0) return null;
-    const outcome = await this.prRepository.writeStubSignInContact(userId, patch, actor);
+    const outcome = await this.prRepository.writeStubSignInContact(
+      userId,
+      patch,
+      actor,
+    );
     if (outcome === 'updated') return null;
     if (outcome === 'activated') {
       return { status: 403, message: SIGN_IN_CONTACT_MESSAGES.notYours };
@@ -1006,7 +1077,9 @@ export class PrControllerClass {
   private async withSignInOwnership<T extends { userId: string }>(
     pr: T,
   ): Promise<T & { hasPassword: boolean }> {
-    const withPassword = await this.prRepository.listUserIdsWithPassword([pr.userId]);
+    const withPassword = await this.prRepository.listUserIdsWithPassword([
+      pr.userId,
+    ]);
     return { ...pr, hasPassword: withPassword.has(pr.userId) };
   }
 
@@ -1181,7 +1254,11 @@ export class PrControllerClass {
             .status(plan.status)
             .json({ success: false, message: plan.message, data: null });
         }
-        const refused = await this.applyStubSignInContact(userId, plan.patch, actor);
+        const refused = await this.applyStubSignInContact(
+          userId,
+          plan.patch,
+          actor,
+        );
         if (refused) {
           return res
             .status(refused.status)
@@ -1238,7 +1315,10 @@ export class PrControllerClass {
         typed: { name: parsed.data.name, icNo: parsed.data.icNo },
       });
       if (Object.keys(identity).length > 0) {
-        await this.userProfileRepository.update(userId, { ...identity, updatedBy: actor });
+        await this.userProfileRepository.update(userId, {
+          ...identity,
+          updatedBy: actor,
+        });
       }
       // Never rewrite username on an existing account — that is their login handle.
       if (createdStub && (phone || email)) {
@@ -1617,7 +1697,9 @@ export class PrControllerClass {
           existing.userId,
         );
         if (refusal) {
-          return res.status(409).json({ success: false, message: refusal, data: null });
+          return res
+            .status(409)
+            .json({ success: false, message: refusal, data: null });
         }
       }
 
@@ -1697,11 +1779,18 @@ export class PrControllerClass {
   async requestDetach(req: Request, res: Response) {
     try {
       if (!this.detachRequests) {
-        throw new globalThis.Error('PrController was built without a detach-request service');
+        throw new globalThis.Error(
+          'PrController was built without a detach-request service',
+        );
       }
-      const resolved = await this.resolvePrForCaller(req, res, paramId(req.params.id), {
-        forWrite: true,
-      });
+      const resolved = await this.resolvePrForCaller(
+        req,
+        res,
+        paramId(req.params.id),
+        {
+          forWrite: true,
+        },
+      );
       if (!resolved) return;
       if (resolved.isAdmin) {
         return res.status(400).json({
@@ -1714,14 +1803,21 @@ export class PrControllerClass {
         agencyId: resolved.agencyId,
         userId: resolved.pr.userId,
         actor: getActor(req),
-        message: typeof req.body?.message === 'string' ? req.body.message : null,
+        message:
+          typeof req.body?.message === 'string' ? req.body.message : null,
       });
-      return res
-        .status(outcome.status)
-        .json({ success: outcome.ok, message: outcome.message, data: outcome.data ?? null });
+      return res.status(outcome.status).json({
+        success: outcome.ok,
+        message: outcome.message,
+        data: outcome.data ?? null,
+      });
     } catch (error) {
       logger.error('[PrController.requestDetach] Error:', error);
-      res.status(500).json({ success: false, message: Error.INTERNAL_SERVER_ERROR, data: null });
+      res.status(500).json({
+        success: false,
+        message: Error.INTERNAL_SERVER_ERROR,
+        data: null,
+      });
     }
   }
 
@@ -1741,7 +1837,11 @@ export class PrControllerClass {
       return res.status(200).json({ success: true, message: 'OK', data: rows });
     } catch (error) {
       logger.error('[PrController.listMyDetachRequests] Error:', error);
-      res.status(500).json({ success: false, message: Error.INTERNAL_SERVER_ERROR, data: null });
+      res.status(500).json({
+        success: false,
+        message: Error.INTERNAL_SERVER_ERROR,
+        data: null,
+      });
     }
   }
 
@@ -1769,7 +1869,9 @@ export class PrControllerClass {
       }
 
       const requested =
-        typeof req.query.agencyId === 'string' ? req.query.agencyId.trim() : null;
+        typeof req.query.agencyId === 'string'
+          ? req.query.agencyId.trim()
+          : null;
       const agencyIds = penaltyRuleAgencyIds(
         await this.prRepository.listApprovedAgencyIds(userId),
         requested,

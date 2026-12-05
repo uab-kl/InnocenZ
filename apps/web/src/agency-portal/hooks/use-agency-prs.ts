@@ -16,6 +16,7 @@ import {
 	fetchMyPrDetachRequests,
 	fetchPrPersonnel,
 	type PrDetachRequest,
+	type PrPersonnelJoinSort,
 	removePrPersonnel,
 	requestPrDetach,
 	type UpdatePrPersonnelInput,
@@ -58,8 +59,10 @@ type ProfilePatch = Partial<
  * sync. Pay class, KPI tier, languages and the rest of the profile ARE backed
  * now (0089); tie rules and ratings remain demo-only.
  */
-export function useAgencyPrs(params: { enabled?: boolean } = {}) {
-	const { enabled = true } = params;
+export function useAgencyPrs(
+	params: { enabled?: boolean; sort?: PrPersonnelJoinSort } = {},
+) {
+	const { enabled = true, sort } = params;
 	const { logout } = useAuth();
 	const { t } = usePortalLocale();
 	const { toast } = useStore();
@@ -68,13 +71,16 @@ export function useAgencyPrs(params: { enabled?: boolean } = {}) {
 		queryClient.invalidateQueries({ queryKey: ["roster", "prs"] });
 
 	const prsQuery = useQuery({
-		queryKey: ["roster", "prs"],
+		// A join-date sort gets its OWN key: ["roster","prs"] is shared with the
+		// roster grid, auto-assign and others, which must keep username order.
+		// `invalidate` above still refreshes both (prefix match).
+		queryKey: sort ? ["roster", "prs", { sort }] : ["roster", "prs"],
 		// Paged out: the server clamps to 100, and this key is shared — see
 		// lib/fetch-all-pages.ts. A roster over 100 PRs silently lost its tail,
 		// which on this screen means PRs simply absent from Manage PR.
 		queryFn: () =>
 			fetchAllPages((page) =>
-				fetchPrPersonnel({ page, pageSize: 100 }, logout),
+				fetchPrPersonnel({ page, pageSize: 100, sort }, logout),
 			),
 		enabled,
 		staleTime: 60_000,

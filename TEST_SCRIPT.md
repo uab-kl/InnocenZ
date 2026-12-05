@@ -10236,6 +10236,7 @@ Newest first; the chat is given the latest 12 per side. §10 stays the full engi
 
 | Date | Side | English | 中文 |
 |---|---|---|---|
+| 2026-12-04 | agency | On Manage PR, each PR card now shows the date the PR joined your agency. The list opens with the newest joiners first, and the Join date choice in the filter bar switches it to oldest first; the order stays the same with filters on. | 在“PR 管理”中，每张 PR 卡片现在会显示该 PR 加入您经纪公司的日期。列表默认最新加入的排在最前，可在筛选栏的“加入日期”中切换为最早加入在前；使用筛选时顺序保持不变。 |
 | 2026-11-23 | agency | On History, Received and Payout now have their own colours: received amounts are blue and payout amounts are violet, so money in and money out are easy to tell apart. In a PR's breakdown, each outlet now shows its logo next to its name. | 在“历史记录”中，进账和支出现在使用不同颜色：进账金额为蓝色，支出金额为紫色，一眼即可分辨收入与支出。在 PR 的明细中，每个门店名称旁现在会显示门店标志。 |
 | 2026-11-23 | outlet | On History, Received and Payout now have their own colours: received amounts are blue and payout amounts are violet, so money in and money out are easy to tell apart. | 在“历史记录”中，进账和支出现在使用不同颜色：进账金额为蓝色，支出金额为紫色，一眼即可分辨收入与支出。 |
 | 2026-11-23 | agency | On a smaller screen, such as a tablet or a narrow window, the side menu now keeps its words and the counts beside menu items show in full. Use the « button if you want the menu as icons only. | 在较小的屏幕上（如平板或较窄的窗口），侧边菜单现在会保留文字，菜单项旁的数字也会完整显示。如需只显示图标，可点击 « 按钮。 |
