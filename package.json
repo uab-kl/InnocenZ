@@ -67,6 +67,13 @@
   "pnpm": {
     "overrides": {
       "@expo/dom-webview": "~55.0.6",
+      "@rollup/plugin-babel": "6.1.0",
+      "@rollup/plugin-commonjs": "25.0.8",
+      "@rollup/plugin-image": "3.0.3",
+      "@rollup/plugin-json": "6.1.0",
+      "@rollup/plugin-node-resolve": "15.3.1",
+      "@rollup/plugin-typescript": "12.3.0",
+      "@rollup/pluginutils": "5.4.0",
       "expo-constants": "~55.0.16",
       "react": "19.2.7",
       "react-dom": "19.2.7"
