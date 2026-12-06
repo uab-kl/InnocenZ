@@ -15,6 +15,7 @@ import { cn } from "@agency-portal/lib/utils";
 import { Check, Star } from "lucide-react";
 import { useState } from "react";
 import { usePortalLocale } from "@/lib/portal-i18n/context";
+import { dateLocaleTag } from "@/lib/portal-i18n/date-label";
 import { fill } from "@/lib/portal-i18n/fill";
 import { languageListLabel } from "@/lib/portal-i18n/language-label";
 
@@ -65,6 +66,17 @@ export function ManagePrGridCard({
 		.filter(Boolean)
 		.join(" · ");
 	const paid = formatOutletHistRm(pr.totalPaid ?? 0);
+	// When the PR joined this agency (`agency_pr.created_at`) — the date the
+	// Manage PR list is ordered by. Hidden when absent (demo rows).
+	const joinedDate = pr.joinedAt ? new Date(pr.joinedAt) : null;
+	const joinedLabel =
+		joinedDate && !Number.isNaN(joinedDate.getTime())
+			? joinedDate.toLocaleDateString(dateLocaleTag(locale), {
+					day: "numeric",
+					month: "short",
+					year: "numeric",
+				})
+			: null;
 
 	return (
 		// A real <button>, not an <article role="button">: the browser then gives us
@@ -173,6 +185,12 @@ export function ManagePrGridCard({
 							</span>
 						)}
 					</div>
+
+					{joinedLabel && (
+						<p className="iz-pr-manage-card__meta">
+							{t.managePr.joinDate}: {joinedLabel}
+						</p>
+					)}
 
 					{(flags.warnLowAvg ||
 						flags.suspendStreak ||

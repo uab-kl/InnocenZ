@@ -33,12 +33,18 @@ if (existsSync(mobileEnv)) loadEnv({ path: mobileEnv, override: true });
 
 const GOOGLE_MAPS_API_KEY = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY?.trim();
 
+// EAS build workers set EAS_BUILD=true. Only a real app build must stop on a
+// missing key (it would ship a blank check-in map); anything else that merely
+// reads this config — Nx's project graph in CI, lint, tests — gets a warning.
+const IS_EAS_BUILD = process.env.EAS_BUILD === 'true';
+
 if (!GOOGLE_MAPS_API_KEY) {
-  throw new Error(
+  const message =
     'EXPO_PUBLIC_GOOGLE_MAPS_API_KEY is not set, so the check-in map would ' +
-      'render blank. Set it in the repo-root .env (or apps/mobile/.env) for ' +
-      'local runs, or in the EAS dashboard environment matching your build profile.',
-  );
+    'render blank. Set it in the repo-root .env (or apps/mobile/.env) for ' +
+    'local runs, or in the EAS dashboard environment matching your build profile.';
+  if (IS_EAS_BUILD) throw new Error(message);
+  console.warn(`[app.config] ${message}`);
 }
 
 /** iOS pod settings: ML Kit needs 15.5+; build RN from source avoids prebuilt React module errors (Expo 55 / RN 0.83). */

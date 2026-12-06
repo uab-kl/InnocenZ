@@ -138,9 +138,16 @@ export interface PrPersonnelQueryParams {
 	 * honoured. Omit for every agency the venue can book from.
 	 */
 	agencyIds?: string[];
+	/**
+	 * Agency callers only — order by join date (`agency_pr.created_at`) in the
+	 * database. Omit for the default username order the shared roster relies on.
+	 */
+	sort?: PrPersonnelJoinSort;
 	page?: number;
 	pageSize?: number;
 }
+
+export type PrPersonnelJoinSort = "joined_at_desc" | "joined_at_asc";
 
 export interface PrPersonnelApiResponse {
 	success: boolean;
@@ -213,6 +220,7 @@ export async function fetchPrPersonnel(
 		agencyIds: params.agencyIds?.length
 			? params.agencyIds.join(",")
 			: undefined,
+		sort: params.sort,
 		page: params.page,
 		pageSize: params.pageSize,
 	});
