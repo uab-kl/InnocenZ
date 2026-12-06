@@ -8,10 +8,15 @@ onlyBuiltDependencies:
   - '@swc/core'
   - bcrypt
   - esbuild
-  - less
   - nx
   - sharp
   - unrs-resolver
+
+# less's only install script downloads every Playwright browser on a developer
+# machine (CI skips it) and builds nothing. For e2e tests run
+# `pnpm exec playwright install` yourself.
+ignoredBuiltDependencies:
+  - less
 
 overrides:
   # Keep ONE copy at the root. webpack-dev-server drags in the Express-4

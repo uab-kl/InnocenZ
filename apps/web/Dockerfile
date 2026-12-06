@@ -5,7 +5,7 @@
 #   docker build -f apps/web/Dockerfile -t innocenz-web .
 
 FROM node:22-alpine AS base
-RUN corepack enable && corepack prepare pnpm@10.2.1 --activate
+RUN corepack enable && corepack prepare pnpm@10.34.9 --activate
 WORKDIR /app
 
 # ---- deps: install workspace dependencies -----------------------------
@@ -42,7 +42,7 @@ ENV VITE_R2_PUBLIC_URL=$VITE_R2_PUBLIC_URL
 ENV VITE_OUTLET_ROLE_ID=$VITE_OUTLET_ROLE_ID
 ENV VITE_AGENCY_ROLE_ID=$VITE_AGENCY_ROLE_ID
 RUN pnpm --filter innocenz-admin run build
-RUN pnpm --filter innocenz-admin deploy --prod --legacy /deploy
+RUN pnpm --filter innocenz-admin deploy --prod --legacy --config.allow-unused-patches=true /deploy
 
 # ---- runner: production image ---------------------------------------------
 FROM node:22-alpine AS runner
