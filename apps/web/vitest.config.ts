@@ -26,6 +26,10 @@ export default defineConfig({
      */
     env: {
       VITE_API_URL: 'http://localhost:0/test-only',
+      // The portals read the browser's own calendar day, and the tests expect
+      // Malaysia's. CI runs in UTC, where 01:00 on the 13th in Kuala Lumpur is
+      // still the 12th (subscription-due.test.ts).
+      TZ: 'Asia/Kuala_Lumpur',
     },
     globals: true,
     passWithNoTests: true,

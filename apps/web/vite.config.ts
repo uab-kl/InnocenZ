@@ -8,6 +8,7 @@ import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import pkg from "../../package.json" with { type: "json" };
+import { paraglideOptions } from "./paraglide.config.mjs";
 
 // Opt-in: `VITE_TANSTACK_DEVTOOLS=1 pnpm dev:web` — slows SSR when Metro co-runs.
 const enableDevtools = process.env.VITE_TANSTACK_DEVTOOLS === "1";
@@ -116,20 +117,7 @@ const config = defineConfig({
 	plugins: [
 		forceProductionNodeEnv,
 		...(enableDevtools ? [devtools()] : []),
-		paraglideVitePlugin({
-			project: "./project.inlang",
-			outdir: "./src/paraglide",
-			strategy: ["url", "baseLocale"],
-			urlPatterns: [
-				{
-					pattern: ":protocol://:domain(.*)::port?/:path(.*)?",
-					localized: [
-						["en", ":protocol://:domain(.*)::port?/en/:path(.*)?"],
-						["cn", ":protocol://:domain(.*)::port?/cn/:path(.*)?"],
-					],
-				},
-			],
-		}),
+		paraglideVitePlugin(paraglideOptions),
 		// `inlineDynamicImports` works around a NITRO chunking bug, and without it the
 		// built server does not boot at all. Vite's own SSR output is correct — it
 		// imports rolldown's `__exportAll` helper from its runtime chunk. Nitro then

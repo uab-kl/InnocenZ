@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite dev",
     "generate-routes": "tsr generate",
+    "generate-paraglide": "node scripts/generate-paraglide.mjs",
     "build": "vite build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "preview": "vite preview",
@@ -16,6 +17,21 @@
     "format": "biome format",
     "lint": "biome lint",
     "check": "biome check"
+  },
+  "nx": {
+    "targets": {
+      "test": {
+        "dependsOn": [
+          "^build",
+          "generate-paraglide"
+        ]
+      },
+      "typecheck": {
+        "dependsOn": [
+          "generate-paraglide"
+        ]
+      }
+    }
   },
   "dependencies": {
     "@apollo/client": "^4.1.6",
