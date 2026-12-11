@@ -9,6 +9,7 @@ import {
 } from "@agency-portal/components/agency/OutletLinkingPanel";
 import { PrFaceBubble } from "@agency-portal/components/agency/PrFaceBubble";
 import { PhotoLightbox } from "@agency-portal/components/agency/ProofPhotoViewer";
+import { SectionHelp } from "@agency-portal/components/agency/SectionHelp";
 import { IzSheet } from "@agency-portal/components/iz/Sheet";
 import { IzCard, IzPageTitle, IzPill } from "@agency-portal/components/iz/ui";
 import { PendingMemberDetail } from "@agency-portal/components/org/PendingMemberDetail";
@@ -1787,9 +1788,12 @@ function AgencyPending() {
 			)}
 			<header className="iz-approvals-page-head">
 				<div>
-					<IzPageTitle level={1} icon={null}>
-						{t.approvals.title}
-					</IzPageTitle>
+					<div className="flex items-center gap-1.5">
+						<IzPageTitle level={1} icon={null}>
+							{t.approvals.title}
+						</IzPageTitle>
+						<SectionHelp text={t.sectionHelp.approvals} />
+					</div>
 					<p className="iz-approved-description">
 						{t.approvedDesign.approvalsDescription}
 					</p>
@@ -2002,7 +2006,10 @@ function AgencyPending() {
 				<div className="iz-approvals-layout">
 					<aside className="iz-approvals-sidebar">
 						<div className="iz-approvals-queue-heading">
-							<h2>{t.approvedDesign.requests}</h2>
+							<div className="flex items-center gap-1.5">
+								<h2>{t.approvedDesign.requests}</h2>
+								<SectionHelp text={t.sectionHelp.requests} />
+							</div>
 						</div>
 						{/* Inviting a PR is itself an approvals write, so it goes with the
 					    decision buttons rather than with the queue. */}

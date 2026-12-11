@@ -20,6 +20,7 @@ export function OutletSection({
 	onOpenChange,
 	children,
 	trailing,
+	titleAddon,
 	className,
 }: {
 	id?: string;
@@ -46,6 +47,13 @@ export function OutletSection({
 	onOpenChange?: (open: boolean) => void;
 	children: ReactNode;
 	trailing?: ReactNode;
+	/**
+	 * Drawn RIGHT AFTER the title (e.g. the (?) `SectionHelp`), unlike
+	 * `trailing`, which sits at the far right. Non-collapsible layout only: the
+	 * collapsible title lives inside the trigger `<button>`, and a control there
+	 * would nest a button in a button.
+	 */
+	titleAddon?: ReactNode;
 	className?: string;
 }) {
 	const [internalOpen, setInternalOpen] = useState(defaultOpen);
@@ -93,6 +101,7 @@ export function OutletSection({
 						<div className="min-w-0">
 							<div className="iz-outlet-section-title flex items-center gap-1.5 iz-heading text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--iz-muted)]">
 								{sectionTitle}
+								{titleAddon}
 							</div>
 							{hint && (
 								<p className="iz-tiny iz-muted2 mt-0.5 truncate">{hint}</p>

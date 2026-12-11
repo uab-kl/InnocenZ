@@ -7,6 +7,7 @@ import { CancellationFeesPanel } from "@agency-portal/components/agency/Cancella
 import { DisputeQueuePanel } from "@agency-portal/components/agency/DisputeQueuePanel";
 import { OvertimeQueuePanel } from "@agency-portal/components/agency/OvertimeQueuePanel";
 import { PayrollVerifyPanel } from "@agency-portal/components/agency/PayrollVerifyPanel";
+import { SectionHelp } from "@agency-portal/components/agency/SectionHelp";
 import { UnchargedFeesPanel } from "@agency-portal/components/agency/UnchargedFeesPanel";
 import { PvCardSummary } from "@agency-portal/components/iz/PvCardSummary";
 import { PvSummaryView } from "@agency-portal/components/iz/PvSummaryView";
@@ -1681,6 +1682,7 @@ function AgencyPV() {
 				<OutletSection
 					title={t.payroll.paymentVouchers}
 					iconKey="Payment Vouchers"
+					titleAddon={<SectionHelp text={t.sectionHelp.paymentVouchers} />}
 					hint={vouchersSectionHint}
 				>
 					{/*

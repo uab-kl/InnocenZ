@@ -8007,6 +8007,20 @@ const en = {
 		monLongNovember: "November",
 		monLongDecember: "December",
 	},
+	/** The (?) help beside agency section titles (SectionHelp). One or two plain sentences each. */
+	sectionHelp: {
+		ariaLabel: "What is this section?",
+		prSwapRequests:
+			"PRs ask here to swap a shift with another PR. Check each request and approve or reject it, so the roster stays covered.",
+		shifts:
+			"Every shift your PRs are booked on, by outlet and date. Assign PRs to open slots and follow attendance here.",
+		paymentVouchers:
+			"Each PR's weekly pay slip, built from the shifts they worked. Review and sign the vouchers here before your PRs are paid.",
+		approvals:
+			"Everything waiting for your agency's answer, one tab per kind of request. Open a tab to see what needs a decision.",
+		requests:
+			"The requests in the tab you picked. Tap one to see its details, then approve or reject it.",
+	},
 } as const;
 
 /**
@@ -13733,6 +13747,18 @@ const zh: PortalTranslations = {
 		monLongOctober: "10月",
 		monLongNovember: "11月",
 		monLongDecember: "12月",
+	},
+	sectionHelp: {
+		ariaLabel: "这个区块是做什么的？",
+		prSwapRequests:
+			"PR 在这里申请与其他 PR 调换班次。请逐一查看并批准或拒绝，确保排班有人。",
+		shifts:
+			"按场所和日期列出 PR 已排的所有班次。在这里为空缺安排 PR，并跟进出勤。",
+		paymentVouchers:
+			"每位 PR 的每周付款单，根据其实际上过的班次生成。请在 PR 收款前在这里核对并签署。",
+		approvals:
+			"所有等待本代理回复的事项，每类申请一个标签页。打开标签页即可查看需要决定的事项。",
+		requests: "您所选标签页中的申请。点开一项查看详情，然后批准或拒绝。",
 	},
 };
 
