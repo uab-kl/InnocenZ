@@ -169,7 +169,8 @@ const en = {
 	notifications: {
 		title: "Notifications",
 		hint: "Shift updates, check-ins, PVs, disputes, ratings, SOS, and reports — tap to open.",
-		empty: "No notifications",
+		empty:
+			"You're all caught up — new shift updates, check-ins and SOS alerts will show here.",
 		/** Screen-reader only: "Notifications, 3 unread". */
 		unreadSuffix: "unread",
 		isNew: "New",
@@ -8151,7 +8152,7 @@ const zh: PortalTranslations = {
 	notifications: {
 		title: "通知",
 		hint: "排班变更、签到、薪资单、争议、评价、紧急求助和报表 — 点击查看。",
-		empty: "暂无通知",
+		empty: "已全部查看 — 新的班次更新、签到和 SOS 提醒会显示在这里。",
 		unreadSuffix: "条未读",
 		isNew: "新",
 		openLiveRoster: "打开实时排班",

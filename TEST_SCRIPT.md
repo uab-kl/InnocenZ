@@ -10266,6 +10266,7 @@ Newest first; the chat is given the latest 12 per side. §10 stays the full engi
 
 | Date | Side | English | 中文 |
 |---|---|---|---|
+| 2026-12-11 | any | Notification bell with no items shows the all-caught-up message: "You're all caught up — new shift updates, check-ins and SOS alerts will show here." | 没有通知时，通知铃铛会显示全部查看完毕的提示：“已全部查看 — 新的班次更新、签到和 SOS 提醒会显示在这里。” |
 | 2026-12-11 | agency | A small (?) now sits next to the PR swap requests and Shifts titles on Roster, the Payment vouchers title on Payroll, and the Approvals and Requests titles on Approvals. Tap it on a phone, or point at it on a computer, for a short note on what that section is for. | 排班页的“PR 换班申请”和“班次”、薪资页的“付款单”，以及审批页的“审批”和“申请”标题旁现在都有一个小 (?)。在手机上轻点或在电脑上将鼠标移到它上面，即可看到该区块用途的简短说明。 |
 | 2026-12-04 | agency | On Manage PR, each PR card now shows the date the PR joined your agency. The list opens with the newest joiners first, and the Join date choice in the filter bar switches it to oldest first; the order stays the same with filters on. | 在“PR 管理”中，每张 PR 卡片现在会显示该 PR 加入您经纪公司的日期。列表默认最新加入的排在最前，可在筛选栏的“加入日期”中切换为最早加入在前；使用筛选时顺序保持不变。 |
 | 2026-11-23 | agency | On History, Received and Payout now have their own colours: received amounts are blue and payout amounts are violet, so money in and money out are easy to tell apart. In a PR's breakdown, each outlet now shows its logo next to its name. | 在“历史记录”中，进账和支出现在使用不同颜色：进账金额为蓝色，支出金额为紫色，一眼即可分辨收入与支出。在 PR 的明细中，每个门店名称旁现在会显示门店标志。 |
