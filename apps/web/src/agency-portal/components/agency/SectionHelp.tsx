@@ -31,7 +31,13 @@ export function SectionHelp({ text }: { text: string }) {
 		}
 	};
 
-	useEffect(() => cancelClose, []);
+	// Clear a pending hover close when the (?) unmounts.
+	useEffect(
+		() => () => {
+			if (closeTimer.current) clearTimeout(closeTimer.current);
+		},
+		[],
+	);
 
 	const handleOpenChange = (next: boolean) => {
 		cancelClose();
