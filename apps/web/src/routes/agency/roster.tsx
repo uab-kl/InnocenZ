@@ -6,6 +6,7 @@ import { RosterAutoAssignBanner } from "@agency-portal/components/agency/RosterA
 import { RosterBackendTimetable } from "@agency-portal/components/agency/RosterBackendTimetable";
 import { RosterPlanningDatePicker } from "@agency-portal/components/agency/RosterPlanningDatePicker";
 import { RosterShiftFilters } from "@agency-portal/components/agency/RosterShiftFilters";
+import { SectionHelp } from "@agency-portal/components/agency/SectionHelp";
 import {
 	RosterShiftTable,
 	rosterSlotDisplayPayout,
@@ -728,6 +729,7 @@ function AgencyRoster() {
 				<OutletSection
 					title={t.roster.prSwapRequests}
 					iconKey="PR swap requests"
+					titleAddon={<SectionHelp text={t.sectionHelp.prSwapRequests} />}
 					hint={fill(t.agencyPrs.pendingCount, {
 						n: pendingPrSwaps.length,
 					})}
@@ -797,6 +799,7 @@ function AgencyRoster() {
 				<OutletSection
 					title={t.roster.shifts}
 					iconKey="Shifts"
+					titleAddon={<SectionHelp text={t.sectionHelp.shifts} />}
 					hint={
 						canAssign
 							? t.roster.shiftsHint
