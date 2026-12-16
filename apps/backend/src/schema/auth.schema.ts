@@ -204,6 +204,11 @@ const RegisterSchema = z
      * required, unvalidated, and passed straight to createUserWithRole.
      */
     roleId: z.string().min(1).optional(),
+    /**
+     * The new admin may look and never change anything (the "Viewer" role beside
+     * `admin`). Refused in the handler for anybody but an admin creating an admin.
+     */
+    viewOnly: z.boolean().optional(),
     /** Receipt from POST /auth/otp/verify — required for public PR sign-up. */
     verificationId: z.string().uuid().optional(),
     /**

@@ -134,6 +134,7 @@ export async function createAdmin(
 		username: input.displayName,
 		password: input.password,
 		roleId: adminRoleId,
+		...(input.viewOnly ? { viewOnly: true } : {}),
 	});
 
 	return {

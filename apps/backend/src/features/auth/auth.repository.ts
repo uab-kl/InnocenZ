@@ -220,6 +220,8 @@ export class AuthRepositoryClass {
   async createUserWithRole(
     userData: Omit<UserInsertType, 'id' | 'createdAt' | 'updatedAt'>,
     roleId: string,
+    /** Granted in the same transaction: all the roles, or no account. */
+    extraRoleIds: readonly string[] = [],
   ): Promise<UserType> {
     try {
       logger.info(
@@ -231,15 +233,17 @@ export class AuthRepositoryClass {
       );
       const newUser = await db.transaction(async (tx) => {
         const user = await this.userRepository.createUser(userData, tx);
-        await this.userRoleRepository.assignRoleToUser(
-          {
-            userId: user.id,
-            roleId,
-            createdBy: userData.createdBy ?? 'system',
-            updatedBy: userData.updatedBy ?? 'system',
-          },
-          tx,
-        );
+        for (const grantedRoleId of [roleId, ...extraRoleIds]) {
+          await this.userRoleRepository.assignRoleToUser(
+            {
+              userId: user.id,
+              roleId: grantedRoleId,
+              createdBy: userData.createdBy ?? 'system',
+              updatedBy: userData.updatedBy ?? 'system',
+            },
+            tx,
+          );
+        }
         return user;
       });
       // AFTER the transaction: the id depends on the role that was just granted,

@@ -1024,6 +1024,31 @@ export class AuthControllerClass {
         });
       }
 
+      // Asked for view only, so anything else must not be created instead: a
+      // full admin account is the one wrong answer here.
+      let viewerRoleId: string | null = null;
+      if (parsedBody.viewOnly) {
+        if (!(await this.isAdminCreatingAdmin(req, parsedBody.roleId))) {
+          return res.status(400).json({
+            success: false,
+            message: 'Only an admin account can be made view only',
+            data: null,
+          });
+        }
+        const viewer = await this.roleRepository.findByNameAndPortalCode(
+          portalRoleName.VIEWER,
+          null,
+        );
+        if (!viewer) {
+          return res.status(500).json({
+            success: false,
+            message: 'The view-only role is missing. No account was created.',
+            data: null,
+          });
+        }
+        viewerRoleId = viewer.id;
+      }
+
       // Public PR sign-up must present a verified WhatsApp OTP receipt. Admins
       // creating accounts (or outlet/agency web signup) are not on this path.
       // An admin creating an account — which also decides what a collision
@@ -1392,6 +1417,7 @@ export class AuthControllerClass {
             updatedBy: actor,
           },
           resolved.roleId,
+          ...(viewerRoleId ? [[viewerRoleId]] : []),
         );
       }
 

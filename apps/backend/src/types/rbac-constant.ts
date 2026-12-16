@@ -53,6 +53,8 @@ export const portalRoleName = {
    * vouchers — which is the whole reason the owner asked for the role.
    */
   GUARANTOR: 'Guarantor',
+  /** Looks, never changes. Held BESIDE another role — middlewares/view-only.ts. */
+  VIEWER: 'Viewer',
   /**
    * @deprecated Not seeded. Kept for legacy user_role rows / requireRole expand
    * until migration remaps them onto Owner.
@@ -80,6 +82,9 @@ export const SEEDED_PORTAL_ROLES: ReadonlyArray<{
   { roleName: portalRoleName.DIRECTOR, portal: 'outlet' },
   { roleName: portalRoleName.GUARANTOR, portal: 'outlet' },
   { roleName: portalRoleName.PR, portal: null },
+  // Seeded so it cannot be renamed or deleted: middlewares/view-only.ts finds it
+  // by name, and a renamed Viewer would hand its holders full admin.
+  { roleName: portalRoleName.VIEWER, portal: null },
 ];
 
 /**
