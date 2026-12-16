@@ -1,0 +1,78 @@
+/**
+ * VIEW-ONLY ACCOUNTS (16 Dec 2026).
+ *
+ * An account holding the role "Viewer" sees what its OTHER roles may read, and
+ * the server refuses every change it sends, whatever the screen shows. "Viewer"
+ * wins over every role beside it, `admin` included: the admin portal needs
+ * `admin` to open at all, and admin alone can change everything.
+ *
+ * WHY: the UAB support desk needs an account that can only look, to take a
+ * screenshot of a record as proof for a ticket. `Director` is not it: that role
+ * exists for agency and outlet only, and may still change its own password.
+ *
+ * It sits in FRONT of the whole v1 router, so a new route is refused for a
+ * Viewer until it is added to VIEWER_POSTS on purpose. GraphQL is a second door
+ * beside v1, closed by `refuseViewOnlyMutations` (graphql/view-only.plugin.ts).
+ */
+import type { NextFunction, Request, Response } from 'express';
+
+/** The role's name on `main.role`. Any portal, or none. */
+export const VIEW_ONLY_ROLE = 'Viewer';
+
+export const VIEW_ONLY_MESSAGE =
+  'This account can only view. Changes are not allowed.';
+
+/** The only changes a Viewer may send: opening and renewing its own session. */
+export const VIEWER_POSTS: ReadonlySet<string> = new Set([
+  '/auth/login',
+  '/auth/refresh',
+]);
+
+const READS: ReadonlySet<string> = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+export function isViewOnly(
+  roles: ReadonlyArray<{ roleName: string | null }>,
+): boolean {
+  return roles.some(
+    (role) =>
+      role.roleName?.trim().toLowerCase() === VIEW_ONLY_ROLE.toLowerCase(),
+  );
+}
+
+/** `path` as the v1 router sees it. Express matches any case and a trailing slash. */
+export function viewerMayCall(method: string, path: string): boolean {
+  if (READS.has(method)) return true;
+  return (
+    method === 'POST' &&
+    VIEWER_POSTS.has(path.toLowerCase().replace(/\/+$/, ''))
+  );
+}
+
+export type ViewOnlyDeps = {
+  /** Who a token belongs to, or null (the route itself then refuses it). */
+  userIdOf: (token: string) => Promise<string | null>;
+  rolesOf: (
+    userId: string,
+  ) => Promise<ReadonlyArray<{ roleName: string | null }>>;
+};
+
+export function refuseViewOnlyWrites(deps: ViewOnlyDeps) {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    if (viewerMayCall(req.method, req.path)) return next();
+    // Read exactly as authenticateJWT reads it, or the two could disagree.
+    const token = req.header('Authorization')?.split(' ')[1];
+    if (!token) return next();
+    let viewOnly: boolean;
+    try {
+      const userId = await deps.userIdOf(token);
+      viewOnly = userId !== null && isViewOnly(await deps.rolesOf(userId));
+    } catch (error) {
+      // Not knowing is not a yes: the change does not go through.
+      return next(error);
+    }
+    if (!viewOnly) return next();
+    return res
+      .status(403)
+      .json({ success: false, message: VIEW_ONLY_MESSAGE, data: null });
+  };
+}
