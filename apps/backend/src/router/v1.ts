@@ -39,8 +39,21 @@ import { guardIdParams } from '@/middlewares/guard-id-params.js';
 import { signPrivateFiles } from '@/middlewares/sign-private-files.js';
 import authenticateJWT from '@/middlewares/authenticate-jwt.js';
 import { requireAdmin } from '@/middlewares/require-role.js';
+import { refuseViewOnlyWrites } from '@/middlewares/view-only.js';
+import { resolveApiSessionUser } from '@/features/auth/session-guard.js';
+import { authRepository } from '@/composition-root.js';
 
 const v1Router = express.Router();
+
+// A Viewer account may look, never change. FIRST, so no route is in front of it
+// (middlewares/view-only.ts). Costs a lookup only on a change sent with a token.
+v1Router.use(
+  refuseViewOnlyWrites({
+    userIdOf: async (token) =>
+      (await resolveApiSessionUser(token, { sessions: authRepository }))?.id ?? null,
+    rolesOf: (userId) => authRepository.getRolesForUserIds([userId]),
+  }),
+);
 
 // Landing-page chat — public (the landing page has no session), rate-limited in
 // its own routes. ABOVE the audit and file-signing middlewares on purpose: it

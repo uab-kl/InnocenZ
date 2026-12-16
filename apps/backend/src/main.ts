@@ -14,6 +14,7 @@ import { makeExecutableSchema } from '@graphql-tools/schema';
 import { typeDefs, resolvers } from '@/graphql';
 import { createContext, GraphQLContext } from '@/graphql/context';
 import { auditLogPlugin } from '@/graphql/audit.plugin';
+import { refuseViewOnlyMutations } from '@/graphql/view-only.plugin';
 import { applyDirectives } from '@/graphql/directives';
 import v1Router from '@/router/v1.js';
 import { requestLoggerMiddleware } from './middlewares/request-logger';
@@ -307,6 +308,7 @@ async function startApolloServer(): Promise<void> {
     schema,
     introspection: true,
     plugins: [
+      refuseViewOnlyMutations(),
       auditLogPlugin(),
       ApolloServerPluginLandingPageLocalDefault({
         embed: true,
