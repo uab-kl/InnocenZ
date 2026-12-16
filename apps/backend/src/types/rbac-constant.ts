@@ -4,7 +4,8 @@ export const permissionTypeCode = {
   CREATE: 'create',
 } as const;
 
-export type PermissionTypeCode = (typeof permissionTypeCode)[keyof typeof permissionTypeCode];
+export type PermissionTypeCode =
+  (typeof permissionTypeCode)[keyof typeof permissionTypeCode];
 
 export const permissionTypeValues = Object.values(permissionTypeCode) as [
   PermissionTypeCode,
@@ -101,7 +102,10 @@ export const SEEDED_PORTAL_ROLES: ReadonlyArray<{
  * operator sees the role reappear as though nothing happened. Refusing is the
  * only honest answer.
  */
-export function isSeededRole(roleName: string, portalCode: string | null): boolean {
+export function isSeededRole(
+  roleName: string,
+  portalCode: string | null,
+): boolean {
   const name = roleName.trim().toLowerCase();
   return SEEDED_PORTAL_ROLES.some(
     (seed) =>

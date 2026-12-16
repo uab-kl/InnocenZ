@@ -25,10 +25,7 @@ import {
 import { UserRepositoryClass as UserRepository } from '@/features/user/user.repository.js';
 import { UserProfileRepositoryClass } from '@/features/user/user-profile/user-profile.repository.js';
 import { RoleRepositoryClass } from '@/features/rbac/role/role.repository.js';
-import {
-  dobFromNric,
-  genderFromNric,
-} from '@/features/pr-personnel/ic-dob.js';
+import { dobFromNric, genderFromNric } from '@/features/pr-personnel/ic-dob.js';
 import {
   portalCodeForAccountType,
   roleNameForAccountType,
@@ -68,7 +65,10 @@ import { db } from '@/db/index.js';
 import { SYSTEM_ACTOR } from '@/util/actor';
 import { sendPasswordResetEmail } from '@/features/mailing/mailing.repository.js';
 import { isProduction } from '@/features/account-code/delivery.js';
-import { storedPhone, toWhatsAppDigits } from '@/features/account-code/phone.js';
+import {
+  storedPhone,
+  toWhatsAppDigits,
+} from '@/features/account-code/phone.js';
 import type { UserType } from '@/features/user/user.model.js';
 import type { PhoneVerification } from './phone-verification.model.js';
 import { env } from '@/env.js';
@@ -81,7 +81,10 @@ import {
   SIGNUP_PHONE_HAS_ACCOUNT,
   lockedOutMessage,
 } from './account-answers.js';
-import { SignupEmailCodesClass, type SignupEmailCodeRedeemer } from './signup-email-code.js';
+import {
+  SignupEmailCodesClass,
+  type SignupEmailCodeRedeemer,
+} from './signup-email-code.js';
 import {
   FAILED_LOGIN_MEMORY_MINUTES,
   UnknownLoginLockout,
@@ -114,7 +117,9 @@ export const LOGIN_REFUSAL_FLOOR_MS = 500;
  */
 let dummyHashPromise: Promise<string> | null = null;
 function dummyPasswordHash(): Promise<string> {
-  dummyHashPromise ??= hashPassword(crypto.randomBytes(32).toString('hex')).catch((error) => {
+  dummyHashPromise ??= hashPassword(
+    crypto.randomBytes(32).toString('hex'),
+  ).catch((error) => {
     dummyHashPromise = null;
     throw error;
   });
@@ -177,12 +182,14 @@ export class AuthControllerClass {
         maxAttempts: AuthControllerClass.MAX_FAILED_ATTEMPTS,
         lockoutMinutes: AuthControllerClass.LOCKOUT_MINUTES,
       });
-    this.loginRefusalFloorMs = options.loginRefusalFloorMs ?? LOGIN_REFUSAL_FLOOR_MS;
+    this.loginRefusalFloorMs =
+      options.loginRefusalFloorMs ?? LOGIN_REFUSAL_FLOOR_MS;
     this.sleep = options.sleep ?? realSleep;
     this.now = options.now ?? Date.now;
     this.runAfterAnswer = options.runAfterAnswer ?? fireAndForget;
     this.signupEmailCodes =
-      options.signupEmailCodes ?? new SignupEmailCodesClass({ codes: phoneVerificationRepository });
+      options.signupEmailCodes ??
+      new SignupEmailCodesClass({ codes: phoneVerificationRepository });
   }
 
   private readonly signupEmailCodes: SignupEmailCodeRedeemer;
@@ -230,10 +237,15 @@ export class AuthControllerClass {
 
       const parsed = LoginSchema.safeParse(req.body);
       if (!parsed.success) {
-        logger.warn('[AuthController.login] Validation failed', parsed.error.issues);
+        logger.warn(
+          '[AuthController.login] Validation failed',
+          parsed.error.issues,
+        );
         return res.status(400).json({
           success: false,
-          message: parsed.error.issues[0]?.message ?? 'Please fill in all mandatory fields',
+          message:
+            parsed.error.issues[0]?.message ??
+            'Please fill in all mandatory fields',
         });
       }
 
@@ -252,7 +264,9 @@ export class AuthControllerClass {
       // Owner, 19 Nov 2026: name the missing account and the wrong password
       // apart (reverses 29 Sep for sign-in only — see account-answers.ts).
       const accountNotFound =
-        loginMethod === 'email' ? LOGIN_EMAIL_ACCOUNT_NOT_FOUND : LOGIN_PHONE_ACCOUNT_NOT_FOUND;
+        loginMethod === 'email'
+          ? LOGIN_EMAIL_ACCOUNT_NOT_FOUND
+          : LOGIN_PHONE_ACCOUNT_NOT_FOUND;
       // Every refusal made before the password is known to be right: the same
       // body shape, never sooner than the floor.
       const refuse = async (status: 401 | 429, message: string) => {
@@ -262,9 +276,13 @@ export class AuthControllerClass {
 
       // A failed READ throws (→ 500) instead of reading as "no account": a
       // database blip must not turn somebody's right password into a strike.
-      const user = await this.userRepository.getUserByLoginMethod(loginMethod, loginCriteria, {
-        rethrow: true,
-      });
+      const user = await this.userRepository.getUserByLoginMethod(
+        loginMethod,
+        loginCriteria,
+        {
+          rethrow: true,
+        },
+      );
       if (!user) {
         // Counted, locked and answered exactly as a real account would be.
         const key = loginIdentifierKey(loginMethod, loginCriteria);
@@ -299,7 +317,10 @@ export class AuthControllerClass {
       // costs — and it always fails, whatever the compare says.
       let passwordMatches = false;
       if (user.passwordHash) {
-        passwordMatches = await comparePassword(parsedBody.password, user.passwordHash);
+        passwordMatches = await comparePassword(
+          parsedBody.password,
+          user.passwordHash,
+        );
       } else {
         await comparePassword(parsedBody.password, await dummyPasswordHash());
       }
@@ -312,7 +333,10 @@ export class AuthControllerClass {
         void this.recordFailedLogin(user);
         // A stub with no password yet (a roster row waiting to be claimed) is
         // "not found" to its holder: signing up is what claims it.
-        return refuse(401, user.passwordHash ? LOGIN_WRONG_PASSWORD : accountNotFound);
+        return refuse(
+          401,
+          user.passwordHash ? LOGIN_WRONG_PASSWORD : accountNotFound,
+        );
       }
 
       /*
@@ -341,7 +365,9 @@ export class AuthControllerClass {
       // kept full access, including raising payment vouchers.
       const orgBlock = await suspendedOrgBlock(user.id);
       if (orgBlock) {
-        logger.warn(`[AuthController.login] Blocked by organisation status: ${user.id}`);
+        logger.warn(
+          `[AuthController.login] Blocked by organisation status: ${user.id}`,
+        );
         return res.status(401).json({ success: false, message: orgBlock });
       }
 
@@ -350,7 +376,8 @@ export class AuthControllerClass {
       // lock someone out over a QR code they never scanned.
       const mfa = await this.adminMfaRepository.getByUserId(user.id);
       if (mfa?.confirmed) {
-        const code = typeof req.body?.mfaCode === 'string' ? req.body.mfaCode : '';
+        const code =
+          typeof req.body?.mfaCode === 'string' ? req.body.mfaCode : '';
         if (!code) {
           // 401 with a marker, not an error: the password was right and the
           // client needs to collect a code. It carries no token.
@@ -385,7 +412,8 @@ export class AuthControllerClass {
 
       const tokenPayload = { loginMethod, loginCriteria };
       const accessToken = this.jwtController.generateAccessToken(tokenPayload);
-      const refreshToken = this.jwtController.generateRefreshToken(tokenPayload);
+      const refreshToken =
+        this.jwtController.generateRefreshToken(tokenPayload);
       const decodedToken = this.jwtController.verifyToken(accessToken);
 
       // WHO signed in, for the audit row `platformAuditMiddleware` writes once
@@ -396,7 +424,10 @@ export class AuthControllerClass {
       // whoever typed a wrong password has not proved they are this account.
       req.user = user;
 
-      logger.info('[AuthController.login] Login successful for user:', user.username);
+      logger.info(
+        '[AuthController.login] Login successful for user:',
+        user.username,
+      );
 
       return res.status(200).json({
         success: true,
@@ -411,7 +442,8 @@ export class AuthControllerClass {
       if (error instanceof z.ZodError) {
         return res.status(400).json({
           success: false,
-          message: error.issues[0]?.message ?? 'Please fill in all mandatory fields',
+          message:
+            error.issues[0]?.message ?? 'Please fill in all mandatory fields',
         });
       }
       logger.error('[AuthController.login] Error:', error);
@@ -436,7 +468,11 @@ export class AuthControllerClass {
    * on their next wrong guess rather than handed a fresh five every fifteen
    * minutes; only old typos stop counting.
    */
-  private async recordFailedLogin(user: { id: string; username: string; failedLoginAttempts: number }): Promise<void> {
+  private async recordFailedLogin(user: {
+    id: string;
+    username: string;
+    failedLoginAttempts: number;
+  }): Promise<void> {
     try {
       // Incremented in SQL, not from the row this request read before bcrypt:
       // N concurrent wrong guesses used to all write the same snapshot value,
@@ -476,7 +512,9 @@ export class AuthControllerClass {
     try {
       const user = req.user;
       if (!user) {
-        return res.status(401).json({ success: false, message: Error.UNAUTHORIZED, data: null });
+        return res
+          .status(401)
+          .json({ success: false, message: Error.UNAUTHORIZED, data: null });
       }
 
       const secret = generateSecret();
@@ -486,14 +524,16 @@ export class AuthControllerClass {
         // the authenticator they are using right now.
         return res.status(409).json({
           success: false,
-          message: 'Two-factor authentication is already set up on this account',
+          message:
+            'Two-factor authentication is already set up on this account',
           data: null,
         });
       }
 
       return res.status(200).json({
         success: true,
-        message: 'Scan this in your authenticator app, then confirm with a code',
+        message:
+          'Scan this in your authenticator app, then confirm with a code',
         data: {
           otpauthUri: otpauthUri(row.secret, user.email ?? user.username),
           // Shown so a user whose camera cannot scan can type it in.
@@ -502,9 +542,11 @@ export class AuthControllerClass {
       });
     } catch (error) {
       logger.error('[AuthController.enrollMfa] Error:', error);
-      return res
-        .status(500)
-        .json({ success: false, message: Error.INTERNAL_SERVER_ERROR, data: null });
+      return res.status(500).json({
+        success: false,
+        message: Error.INTERNAL_SERVER_ERROR,
+        data: null,
+      });
     }
   }
 
@@ -519,38 +561,49 @@ export class AuthControllerClass {
     try {
       const user = req.user;
       if (!user) {
-        return res.status(401).json({ success: false, message: Error.UNAUTHORIZED, data: null });
+        return res
+          .status(401)
+          .json({ success: false, message: Error.UNAUTHORIZED, data: null });
       }
 
       const code = typeof req.body?.code === 'string' ? req.body.code : '';
       const row = await this.adminMfaRepository.getByUserId(user.id);
       if (!row) {
-        return res
-          .status(400)
-          .json({ success: false, message: 'Start enrolment first', data: null });
+        return res.status(400).json({
+          success: false,
+          message: 'Start enrolment first',
+          data: null,
+        });
       }
       if (row.confirmed) {
-        return res
-          .status(200)
-          .json({ success: true, message: 'Two-factor authentication is already on', data: null });
+        return res.status(200).json({
+          success: true,
+          message: 'Two-factor authentication is already on',
+          data: null,
+        });
       }
       if (!verifyTotp(row.secret, code)) {
-        return res
-          .status(400)
-          .json({ success: false, message: 'That code is not valid — check the time on your device', data: null });
+        return res.status(400).json({
+          success: false,
+          message: 'That code is not valid — check the time on your device',
+          data: null,
+        });
       }
 
       await this.adminMfaRepository.confirm(row.id);
       return res.status(200).json({
         success: true,
-        message: 'Two-factor authentication is on. You will be asked for a code at every login.',
+        message:
+          'Two-factor authentication is on. You will be asked for a code at every login.',
         data: null,
       });
     } catch (error) {
       logger.error('[AuthController.confirmMfa] Error:', error);
-      return res
-        .status(500)
-        .json({ success: false, message: Error.INTERNAL_SERVER_ERROR, data: null });
+      return res.status(500).json({
+        success: false,
+        message: Error.INTERNAL_SERVER_ERROR,
+        data: null,
+      });
     }
   }
 
@@ -582,7 +635,10 @@ export class AuthControllerClass {
    * caller — a public PR, an agency or outlet sign-up, an admin creating a
    * non-admin — must still send a phone, because for them it is the login.
    */
-  private async isAdminCreatingAdmin(req: Request, roleId: string | undefined): Promise<boolean> {
+  private async isAdminCreatingAdmin(
+    req: Request,
+    roleId: string | undefined,
+  ): Promise<boolean> {
     if (!roleId) return false;
     if (!(await this.callerIsAdmin(req))) return false;
     // `getRoleById` answers null on a failed read, which refuses: safe side.
@@ -598,10 +654,17 @@ export class AuthControllerClass {
    * account, so the ordinary "that number is already registered" path costs
    * no extra query.
    */
-  private async claimablePrStub(account: UserType | null): Promise<UserType | null> {
+  private async claimablePrStub(
+    account: UserType | null,
+  ): Promise<UserType | null> {
     if (!account || !isUnactivatedAccount(account)) return null;
     const roles = await this.authRepository.getRolesForUserIds([account.id]);
-    return isClaimablePrStub(account, roles.map((role) => role.roleName)) ? account : null;
+    return isClaimablePrStub(
+      account,
+      roles.map((role) => role.roleName),
+    )
+      ? account
+      : null;
   }
 
   /**
@@ -616,7 +679,9 @@ export class AuthControllerClass {
   private async resolveRegistrationRoleId(
     req: Request,
     body: { accountType?: SignupAccountType; roleId?: string },
-  ): Promise<{ roleId: string } | { error: { status: number; message: string } }> {
+  ): Promise<
+    { roleId: string } | { error: { status: number; message: string } }
+  > {
     if (body.roleId && (await this.callerIsAdmin(req))) {
       return { roleId: body.roleId };
     }
@@ -652,7 +717,10 @@ export class AuthControllerClass {
         `[AuthController.register] Role '${roleName}' @ ${portal ?? 'none'} is not seeded`,
       );
       return {
-        error: { status: 500, message: 'Sign-up is not configured for this account type' },
+        error: {
+          status: 500,
+          message: 'Sign-up is not configured for this account type',
+        },
       };
     }
 
@@ -945,7 +1013,10 @@ export class AuthControllerClass {
 
       // The phone is the login for everybody but an admin the admin screen
       // creates — see isAdminCreatingAdmin. Refused before any lookup.
-      if (!parsedBody.phoneNum && !(await this.isAdminCreatingAdmin(req, parsedBody.roleId))) {
+      if (
+        !parsedBody.phoneNum &&
+        !(await this.isAdminCreatingAdmin(req, parsedBody.roleId))
+      ) {
         return res.status(400).json({
           success: false,
           message: 'Phone number is required',
@@ -992,17 +1063,17 @@ export class AuthControllerClass {
         // leave a half-registered account with a consumed OTP receipt.
         const hasProfileDetails = Boolean(
           parsedBody.fullName &&
-            parsedBody.nationality &&
-            parsedBody.idType &&
-            parsedBody.idNo &&
-            parsedBody.dob &&
-            parsedBody.addressLine1 &&
-            parsedBody.city &&
-            parsedBody.postcode &&
-            parsedBody.state &&
-            parsedBody.country &&
-            Array.isArray(parsedBody.languages) &&
-            parsedBody.languages.length > 0,
+          parsedBody.nationality &&
+          parsedBody.idType &&
+          parsedBody.idNo &&
+          parsedBody.dob &&
+          parsedBody.addressLine1 &&
+          parsedBody.city &&
+          parsedBody.postcode &&
+          parsedBody.state &&
+          parsedBody.country &&
+          Array.isArray(parsedBody.languages) &&
+          parsedBody.languages.length > 0,
         );
         if (!hasProfileDetails) {
           return res.status(400).json({
@@ -1035,7 +1106,10 @@ export class AuthControllerClass {
        * and `ShiftController` now refuses to post for a venue holding none, so
        * letting one through would mint an account that cannot work.
        */
-      if (parsedBody.accountType === 'agency' || parsedBody.accountType === 'outlet') {
+      if (
+        parsedBody.accountType === 'agency' ||
+        parsedBody.accountType === 'outlet'
+      ) {
         const plan = await resolveEnrollablePlan({
           subscriptionRepository: this.subscriptionRepository,
           accountType: parsedBody.accountType,
@@ -1074,7 +1148,8 @@ export class AuthControllerClass {
        * the PR code.
        */
       const isOrgSignup =
-        parsedBody.accountType === 'agency' || parsedBody.accountType === 'outlet';
+        parsedBody.accountType === 'agency' ||
+        parsedBody.accountType === 'outlet';
       /*
        * The owner's IC and the gender ticked must agree (the owner's
        * double-confirmation, 9 Sep 2026). Judged HERE, from the request alone
@@ -1097,7 +1172,9 @@ export class AuthControllerClass {
       const isPublicOrg = !callerIsAdmin && isOrgSignup;
       if (isPublicOrg) {
         if (!parsedBody.email) {
-          return res.status(400).json({ success: false, message: 'Email is required', data: null });
+          return res
+            .status(400)
+            .json({ success: false, message: 'Email is required', data: null });
         }
         const proof = await this.signupEmailCodes.redeem({
           codeId: parsedBody.emailCodeId,
@@ -1141,9 +1218,13 @@ export class AuthControllerClass {
 
       // `rethrow`: a failed read is a 500 that creates nothing, never "free".
       const existingPhone = parsedBody.phoneNum
-        ? await this.userRepository.getUserByLoginMethod('phone', parsedBody.phoneNum, {
-            rethrow: true,
-          })
+        ? await this.userRepository.getUserByLoginMethod(
+            'phone',
+            parsedBody.phoneNum,
+            {
+              rethrow: true,
+            },
+          )
         : null;
       /*
        * 🔴 A ROSTER STUB IS CLAIMED HERE — AND NOWHERE ELSE (Fix First,
@@ -1165,7 +1246,9 @@ export class AuthControllerClass {
        * is still the 409 below.
        */
       const claimTarget =
-        isPublicPr && signupReceipt && receiptProvesPhoneAlone(signupReceipt.channel)
+        isPublicPr &&
+        signupReceipt &&
+        receiptProvesPhoneAlone(signupReceipt.channel)
           ? await this.claimablePrStub(existingPhone)
           : null;
 
@@ -1197,25 +1280,37 @@ export class AuthControllerClass {
        * — any match counts — decides "taken" whenever the sign-in lookup could
        * not name one account. `/register-member` has always asked it that way.
        */
-      const [existingEmail, existingId, emailOnFile, phoneOnFile] = await Promise.all([
-        parsedBody.email
-          ? this.userRepository.getUserByLoginMethod('email', parsedBody.email, { rethrow: true })
-          : Promise.resolve(null),
-        parsedBody.idNo
-          ? this.userProfileRepository.findByNormalizedIdNo(parsedBody.idNo)
-          : Promise.resolve(null),
-        parsedBody.email
-          ? this.userRepository.isLoginValueTaken('email', parsedBody.email)
-          : Promise.resolve(false),
-        parsedBody.phoneNum
-          ? this.userRepository.isLoginValueTaken('phone', parsedBody.phoneNum)
-          : Promise.resolve(false),
-      ]);
+      const [existingEmail, existingId, emailOnFile, phoneOnFile] =
+        await Promise.all([
+          parsedBody.email
+            ? this.userRepository.getUserByLoginMethod(
+                'email',
+                parsedBody.email,
+                { rethrow: true },
+              )
+            : Promise.resolve(null),
+          parsedBody.idNo
+            ? this.userProfileRepository.findByNormalizedIdNo(parsedBody.idNo)
+            : Promise.resolve(null),
+          parsedBody.email
+            ? this.userRepository.isLoginValueTaken('email', parsedBody.email)
+            : Promise.resolve(false),
+          parsedBody.phoneNum
+            ? this.userRepository.isLoginValueTaken(
+                'phone',
+                parsedBody.phoneNum,
+              )
+            : Promise.resolve(false),
+        ]);
       // The stub being claimed is not "somebody else" — its own address, and
       // the IC the agency typed onto it, are the ones this sign-up replaces.
-      const emailTaken = existingEmail ? existingEmail.id !== claimTarget?.id : emailOnFile;
+      const emailTaken = existingEmail
+        ? existingEmail.id !== claimTarget?.id
+        : emailOnFile;
       const phoneTaken = existingPhone ? !claimTarget : phoneOnFile;
-      const idTaken = Boolean(existingId && existingId.userId !== claimTarget?.id);
+      const idTaken = Boolean(
+        existingId && existingId.userId !== claimTarget?.id,
+      );
       if (emailTaken || phoneTaken || idTaken) {
         const phoneProven = Boolean(
           signupReceipt && receiptProvesPhoneAlone(signupReceipt.channel),
@@ -1236,14 +1331,18 @@ export class AuthControllerClass {
         return res.status(409).json({ success: false, message, data: null });
       }
 
-      const passwordHash = parsedBody.password ? await hashPassword(parsedBody.password) : null;
+      const passwordHash = parsedBody.password
+        ? await hashPassword(parsedBody.password)
+        : null;
       // Prefer the caller's user id (admin creating an account). Public self-register → system.
       // A claim is the person acting on her OWN account, proven by her phone.
       const actor = claimTarget?.id ?? req.user?.id ?? SYSTEM_ACTOR;
       // Stored LOWERCASE and trimmed — every email writer does, so the unique
       // index and the case-insensitive sign-in agree about which addresses are
       // "the same".
-      const email = parsedBody.email ? parsedBody.email.trim().toLowerCase() : null;
+      const email = parsedBody.email
+        ? parsedBody.email.trim().toLowerCase()
+        : null;
 
       let user: UserType;
       if (claimTarget && passwordHash) {
@@ -1273,9 +1372,12 @@ export class AuthControllerClass {
           });
         }
         user = claimed;
-        logger.info('[AuthController.register] PR sign-up claimed a roster account', {
-          userId: claimed.id,
-        });
+        logger.info(
+          '[AuthController.register] PR sign-up claimed a roster account',
+          {
+            userId: claimed.id,
+          },
+        );
       } else {
         user = await this.authRepository.createUserWithRole(
           {
@@ -1402,11 +1504,14 @@ export class AuthControllerClass {
           });
         }
         if (isPublicPr && parsedBody.idNo && !savedProfile?.idNo) {
-          logger.error('[AuthController.register] Identity not persisted after profile update', {
-            userId: user.id,
-            idNo: parsedBody.idNo,
-            idType: parsedBody.idType,
-          });
+          logger.error(
+            '[AuthController.register] Identity not persisted after profile update',
+            {
+              userId: user.id,
+              idNo: parsedBody.idNo,
+              idType: parsedBody.idType,
+            },
+          );
           return res.status(500).json({
             success: false,
             message: 'Could not save ID details — please try again',
@@ -1414,7 +1519,8 @@ export class AuthControllerClass {
           });
         }
       } else if (
-        (parsedBody.accountType === 'agency' || parsedBody.accountType === 'outlet') &&
+        (parsedBody.accountType === 'agency' ||
+          parsedBody.accountType === 'outlet') &&
         parsedBody.personInCharge
       ) {
         // Web org signup. The company ADDRESS lives on agency/outlet; the owner's
@@ -1425,7 +1531,8 @@ export class AuthControllerClass {
         // for a PR's age (`derivedAge`). The client sends a date; this recomputes
         // it from the number and uses its own answer, so a hand-edited request
         // cannot age its owner.
-        const derivedDob = dobFromNric(parsedBody.idNo) ?? parsedBody.dob ?? null;
+        const derivedDob =
+          dobFromNric(parsedBody.idNo) ?? parsedBody.dob ?? null;
         const icGender = genderFromNric(parsedBody.idNo);
         // Gender is asked AND derived, and they must agree — the owner's
         // double-confirmation. Silently overwriting the person with the parity
@@ -1438,7 +1545,7 @@ export class AuthControllerClass {
           ...(parsedBody.idType ? { idType: parsedBody.idType } : {}),
           ...(parsedBody.idNo ? { idNo: parsedBody.idNo } : {}),
           ...(derivedDob ? { dob: derivedDob } : {}),
-          ...(icGender ?? parsedBody.gender
+          ...((icGender ?? parsedBody.gender)
             ? { gender: icGender ?? parsedBody.gender }
             : {}),
           ...(parsedBody.nationality
@@ -1464,7 +1571,10 @@ export class AuthControllerClass {
 
       // Outlet / agency web signup — create the organisation + owner membership.
       // Previously register only wrote user + user_role + empty user_profile.
-      if (parsedBody.accountType === 'agency' || parsedBody.accountType === 'outlet') {
+      if (
+        parsedBody.accountType === 'agency' ||
+        parsedBody.accountType === 'outlet'
+      ) {
         const org = await this.createOrgForSignup(user.id, parsedBody, actor);
 
         // Logo → R2, then key on agency/outlet.logo_image (not user.profileImage).
@@ -1534,7 +1644,8 @@ export class AuthControllerClass {
       if (error instanceof z.ZodError) {
         return res.status(400).json({
           success: false,
-          message: error.issues[0]?.message ?? 'Please fill in all mandatory fields',
+          message:
+            error.issues[0]?.message ?? 'Please fill in all mandatory fields',
           data: null,
         });
       }
@@ -1549,13 +1660,16 @@ export class AuthControllerClass {
 
   async forgotPassword(req: Request, res: Response) {
     try {
-      logger.info('[AuthController.forgotPassword] Processing forgot password request');
+      logger.info(
+        '[AuthController.forgotPassword] Processing forgot password request',
+      );
 
       const parseResult = ForgotPasswordSchema.safeParse(req.body);
       if (!parseResult.success) {
         return res.status(400).json({
           success: false,
-          message: parseResult.error.issues[0]?.message ?? 'Valid email is required',
+          message:
+            parseResult.error.issues[0]?.message ?? 'Valid email is required',
           data: null,
         });
       }
@@ -1573,7 +1687,10 @@ export class AuthControllerClass {
         data: null,
       };
 
-      const user = await this.userRepository.getUserByLoginMethod('email', email);
+      const user = await this.userRepository.getUserByLoginMethod(
+        'email',
+        email,
+      );
       /*
        * An account with NO PASSWORD gets the same answer as an unknown address,
        * at the same point — before any token is written or mail sent — so
@@ -1584,7 +1701,9 @@ export class AuthControllerClass {
        * phone.
        */
       if (!mayResetPassword(user)) {
-        logger.info('[AuthController.forgotPassword] No resettable account for that email');
+        logger.info(
+          '[AuthController.forgotPassword] No resettable account for that email',
+        );
         return res.status(200).json(neutral);
       }
 
@@ -1601,7 +1720,10 @@ export class AuthControllerClass {
       this.runAfterAnswer(() => this.sendResetLink(user, email));
       return answered;
     } catch (error) {
-      logger.error('[AuthController.forgotPassword] Error:', safeErrorFields(error));
+      logger.error(
+        '[AuthController.forgotPassword] Error:',
+        safeErrorFields(error),
+      );
       return res.status(500).json({
         success: false,
         message: Error.INTERNAL_SERVER_ERROR,
@@ -1624,7 +1746,11 @@ export class AuthControllerClass {
 
       // Replaces any earlier token for this user (the repository deletes first),
       // so an old link stops working the moment a new one is requested.
-      await this.authRepository.createResetPasswordToken(user.id, token, expiresAt);
+      await this.authRepository.createResetPasswordToken(
+        user.id,
+        token,
+        expiresAt,
+      );
 
       const base = env.FRONTEND_URL.replace(/\/$/, '');
       const resetPasswordLink = `${base}/reset-password?token=${encodeURIComponent(token)}`;
@@ -1666,10 +1792,13 @@ export class AuthControllerClass {
         );
       }
     } catch (error) {
-      logger.error('[AuthController.forgotPassword] reset link failed after the answer:', {
-        userId: user.id,
-        ...safeErrorFields(error),
-      });
+      logger.error(
+        '[AuthController.forgotPassword] reset link failed after the answer:',
+        {
+          userId: user.id,
+          ...safeErrorFields(error),
+        },
+      );
     }
   }
 
@@ -1704,9 +1833,11 @@ export class AuthControllerClass {
           ? req.body.refreshToken.trim()
           : '';
       if (!token) {
-        return res
-          .status(400)
-          .json({ success: false, message: 'refreshToken is required', data: null });
+        return res.status(400).json({
+          success: false,
+          message: 'refreshToken is required',
+          data: null,
+        });
       }
 
       let payload: ReturnType<JwtControllerClass['verifyToken']>;
@@ -1715,15 +1846,19 @@ export class AuthControllerClass {
       } catch {
         // Expired or forged — one answer for both, so this cannot be used to
         // tell a real expired token from a fabricated one.
-        return res
-          .status(401)
-          .json({ success: false, message: 'Please sign in again.', data: null });
+        return res.status(401).json({
+          success: false,
+          message: 'Please sign in again.',
+          data: null,
+        });
       }
 
       if (payload.type !== 'refresh') {
-        return res
-          .status(401)
-          .json({ success: false, message: 'Please sign in again.', data: null });
+        return res.status(401).json({
+          success: false,
+          message: 'Please sign in again.',
+          data: null,
+        });
       }
 
       const user = await this.userRepository.getUserByLoginMethod(
@@ -1731,17 +1866,21 @@ export class AuthControllerClass {
         payload.loginCriteria,
       );
       if (!user || user.status !== 'active') {
-        return res
-          .status(401)
-          .json({ success: false, message: 'Please sign in again.', data: null });
+        return res.status(401).json({
+          success: false,
+          message: 'Please sign in again.',
+          data: null,
+        });
       }
 
       const issuedAt =
         typeof payload.iat === 'number' ? new Date(payload.iat * 1000) : null;
       if (isTokenBeforeCutoff(issuedAt, user.sessionsValidFrom)) {
-        return res
-          .status(401)
-          .json({ success: false, message: 'Please sign in again.', data: null });
+        return res.status(401).json({
+          success: false,
+          message: 'Please sign in again.',
+          data: null,
+        });
       }
 
       const accessToken = this.jwtController.generateAccessToken({
@@ -1762,9 +1901,11 @@ export class AuthControllerClass {
       });
     } catch (error) {
       logger.error('[AuthController.refresh] Error:', error);
-      return res
-        .status(500)
-        .json({ success: false, message: Error.INTERNAL_SERVER_ERROR, data: null });
+      return res.status(500).json({
+        success: false,
+        message: Error.INTERNAL_SERVER_ERROR,
+        data: null,
+      });
     }
   }
 
@@ -1772,7 +1913,9 @@ export class AuthControllerClass {
     try {
       const user = req.user;
       if (!user) {
-        return res.status(401).json({ success: false, message: Error.UNAUTHORIZED, data: null });
+        return res
+          .status(401)
+          .json({ success: false, message: Error.UNAUTHORIZED, data: null });
       }
 
       /*
@@ -1791,7 +1934,9 @@ export class AuthControllerClass {
       const profile = await this.userProfileRepository.getByUserId(user.id);
 
       const portals = [
-        ...new Set(roles.map((r) => r.portalCode).filter((c): c is string => Boolean(c))),
+        ...new Set(
+          roles.map((r) => r.portalCode).filter((c): c is string => Boolean(c)),
+        ),
       ];
 
       /**
@@ -2060,10 +2205,14 @@ export class AuthControllerClass {
     try {
       const user = req.user;
       if (!user) {
-        return res.status(401).json({ success: false, message: Error.UNAUTHORIZED, data: null });
+        return res
+          .status(401)
+          .json({ success: false, message: Error.UNAUTHORIZED, data: null });
       }
 
-      const parsed = z.object({ locale: z.enum(SUPPORTED_LOCALES) }).safeParse(req.body);
+      const parsed = z
+        .object({ locale: z.enum(SUPPORTED_LOCALES) })
+        .safeParse(req.body);
 
       if (!parsed.success) {
         return res.status(400).json({
@@ -2140,29 +2289,42 @@ export class AuthControllerClass {
         // A null read may be a blip rather than a gone account, so the token is
         // only spent when the account was actually read and refused.
         if (account) await this.authRepository.deletePasswordResetToken(token);
-        logger.warn('[AuthController.resetPassword] Refused: account not resettable', {
-          userId: resetToken.userId,
-        });
+        logger.warn(
+          '[AuthController.resetPassword] Refused: account not resettable',
+          {
+            userId: resetToken.userId,
+          },
+        );
         return invalidLink();
       }
 
       const passwordHash = await hashPassword(password);
       // A reset proves control of the mailbox, so a lock earned by guessing
       // the OLD password must not keep the owner out of the new one.
-      await this.authRepository.updateUserPassword(resetToken.userId, passwordHash, {
-        updatedBy: resetToken.userId,
-        clearLockout: true,
-      });
+      await this.authRepository.updateUserPassword(
+        resetToken.userId,
+        passwordHash,
+        {
+          updatedBy: resetToken.userId,
+          clearLockout: true,
+        },
+      );
       await this.authRepository.deletePasswordResetToken(token);
 
-      logger.info('[AuthController.resetPassword] Password reset for userId:', resetToken.userId);
+      logger.info(
+        '[AuthController.resetPassword] Password reset for userId:',
+        resetToken.userId,
+      );
       return res.status(200).json({
         success: true,
         message: 'Password reset successfully.',
         data: null,
       });
     } catch (error) {
-      logger.error('[AuthController.resetPassword] Error:', safeErrorFields(error));
+      logger.error(
+        '[AuthController.resetPassword] Error:',
+        safeErrorFields(error),
+      );
       return res.status(500).json({
         success: false,
         message: Error.INTERNAL_SERVER_ERROR,
@@ -2187,7 +2349,9 @@ export class AuthControllerClass {
       }
 
       const phoneNum = normalizePhoneDigits(parsed.data.phoneNum);
-      const proof = await this.phoneVerificationRepository.getById(parsed.data.verificationId);
+      const proof = await this.phoneVerificationRepository.getById(
+        parsed.data.verificationId,
+      );
       if (!isVerifiedOtpUsable(proof, phoneNum, 'forgot_password')) {
         return res.status(400).json({
           success: false,
@@ -2196,7 +2360,10 @@ export class AuthControllerClass {
         });
       }
 
-      const user = await this.userRepository.getUserByLoginMethod('phone', phoneNum);
+      const user = await this.userRepository.getUserByLoginMethod(
+        'phone',
+        phoneNum,
+      );
       /*
        * ⚠️ NOT A WAY TO ACTIVATE AN ACCOUNT (Fix First, 28 Sep 2026). This path
        * proves possession of the number, and it used to be the only door a
@@ -2237,7 +2404,8 @@ export class AuthControllerClass {
        */
       const roles = await this.authRepository.getRolesForUserIds([user.id]);
       const onlyPr =
-        roles.length > 0 && roles.every((role) => role.roleName === portalRoleName.PR);
+        roles.length > 0 &&
+        roles.every((role) => role.roleName === portalRoleName.PR);
       if (!onlyPr) {
         return res.status(403).json({
           success: false,
@@ -2256,14 +2424,20 @@ export class AuthControllerClass {
         updatedBy: user.id,
       });
 
-      logger.info('[AuthController.resetPasswordWithOtp] Password reset for userId:', user.id);
+      logger.info(
+        '[AuthController.resetPasswordWithOtp] Password reset for userId:',
+        user.id,
+      );
       return res.status(200).json({
         success: true,
         message: 'Password updated. You can sign in with the new password.',
         data: null,
       });
     } catch (error) {
-      logger.error('[AuthController.resetPasswordWithOtp] Error:', safeErrorFields(error));
+      logger.error(
+        '[AuthController.resetPasswordWithOtp] Error:',
+        safeErrorFields(error),
+      );
       return res.status(500).json({
         success: false,
         message: Error.INTERNAL_SERVER_ERROR,
@@ -2280,6 +2454,4 @@ export class AuthControllerClass {
    * best-effort notice — and its tests construct it with fakes, which this
    * 14-dependency controller cannot offer.
    */
-
-
 }

@@ -65,7 +65,8 @@ const comcardKg = z.coerce.number().int().min(25).max(250);
  */
 const blankIsAbsent = <T extends z.ZodTypeAny>(schema: T) =>
   z.preprocess(
-    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    (value) =>
+      typeof value === 'string' && value.trim() === '' ? undefined : value,
     schema,
   );
 
@@ -77,7 +78,12 @@ const registerProfileFields = {
   /** Stated by the person. The NRIC also encodes one; the two must agree — see
       the org branch of `register`. */
   gender: z.enum(['male', 'female']).optional(),
-  dob: blankIsAbsent(z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date of birth must be YYYY-MM-DD').optional()),
+  dob: blankIsAbsent(
+    z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date of birth must be YYYY-MM-DD')
+      .optional(),
+  ),
   addressLine1: z.string().trim().min(1).max(255).optional(),
   addressLine2: z
     .string()
@@ -96,19 +102,25 @@ const registerProfileFields = {
   comcardWaistCm: comcardCm.optional(),
   comcardHipCm: comcardCm.optional(),
   /** Spoken / preferred languages → user_profile.languages. */
-  languages: z.preprocess((value) => {
-    // Multipart register can send a JSON-stringified array.
-    if (typeof value === 'string') {
-      const trimmed = value.trim();
-      if (!trimmed) return undefined;
-      try {
-        return JSON.parse(trimmed) as unknown;
-      } catch {
-        return trimmed.split(',').map((s) => s.trim()).filter(Boolean);
+  languages: z.preprocess(
+    (value) => {
+      // Multipart register can send a JSON-stringified array.
+      if (typeof value === 'string') {
+        const trimmed = value.trim();
+        if (!trimmed) return undefined;
+        try {
+          return JSON.parse(trimmed) as unknown;
+        } catch {
+          return trimmed
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
+        }
       }
-    }
-    return value;
-  }, z.array(z.string().trim().min(1).max(50)).max(20).optional()),
+      return value;
+    },
+    z.array(z.string().trim().min(1).max(50)).max(20).optional(),
+  ),
 };
 
 /**
@@ -275,17 +287,17 @@ const RegisterSchema = z
     }
   });
 const FirstTimeLoginSchema = z.object({
-    email: z.email('Invalid email format').optional(),
-    phoneNum: z.string(),
-    password: z.string().min(6, 'Password must be at least 6 characters long'),
-    token: z.string().min(1, 'Token is required'),
+  email: z.email('Invalid email format').optional(),
+  phoneNum: z.string(),
+  password: z.string().min(6, 'Password must be at least 6 characters long'),
+  token: z.string().min(1, 'Token is required'),
 });
 
 export {
-    LoginSchema,
-    ForgotPasswordSchema,
-    ResetPasswordSchema,
-    ResetPasswordWithOtpSchema,
-    RegisterSchema,
-    FirstTimeLoginSchema,
+  LoginSchema,
+  ForgotPasswordSchema,
+  ResetPasswordSchema,
+  ResetPasswordWithOtpSchema,
+  RegisterSchema,
+  FirstTimeLoginSchema,
 };
