@@ -38,7 +38,10 @@ const app = express();
 // Our own web origins come from ONE list (util/site-origins.ts), which the public
 // chat's origin check reads too — two copies drifted and the chat refused
 // https://innocenz.net (15 Oct 2026). Apollo Studio is a CORS-only extra.
-const allowedOrigins = new Set<string>([...siteOrigins, 'https://studio.apollographql.com']);
+const allowedOrigins = new Set<string>([
+  ...siteOrigins,
+  'https://studio.apollographql.com',
+]);
 
 const corsOptions: cors.CorsOptions = {
   origin: (origin, callback) => {
@@ -131,7 +134,9 @@ if (trustProxyRaw) {
   app.set('trust proxy', setting);
   logger.info(
     `[startup] trust proxy = ${String(setting)}` +
-      (env.TRUST_PROXY ? '' : ' (production default — set TRUST_PROXY to override)'),
+      (env.TRUST_PROXY
+        ? ''
+        : ' (production default — set TRUST_PROXY to override)'),
   );
 }
 
@@ -155,7 +160,11 @@ app.use(
           'https://apollo-server-landing-page.cdn.apollographql.com',
           'https://cdn.jsdelivr.net',
         ],
-        imgSrc: ["'self'", 'data:', 'https://apollo-server-landing-page.cdn.apollographql.com'],
+        imgSrc: [
+          "'self'",
+          'data:',
+          'https://apollo-server-landing-page.cdn.apollographql.com',
+        ],
         fontSrc: ["'self'", 'https://fonts.gstatic.com'],
         frameSrc: [
           "'self'",
@@ -182,31 +191,36 @@ app.use('/img', express.static(path.join(process.cwd(), 'public', 'img')));
 // Self-log proof photos ride in the JSON body as base64 data URLs (up to 6 ×
 // ~1.5 MB per the payment-voucher schema), so the default 100 kb limit is far
 // too small — raise it enough to hold a full proof set.
-app.use(express.json({
-  limit: '12mb',
-  verify: (req, _res, buf) => {
-    // Meta signs webhook POSTs with X-Hub-Signature-256 over the raw body.
-    //
-    // `verify` hands back a bare http.IncomingMessage, not an express.Request —
-    // `originalUrl` is added by express's own router and is genuinely absent
-    // here, which is why reading it directly failed to compile. `url` carries
-    // the same path at this point in the stack (nothing has mounted or stripped
-    // a prefix yet); the cast keeps `originalUrl` as the preferred read for the
-    // day this runs behind a mount that does rewrite it.
-    const target =
-      (req as express.Request).originalUrl ?? (req as { url?: string }).url ?? '';
-    // Payment gateways sign the exact bytes they sent, so the parsed body is
-    // useless for verification: JSON.parse followed by JSON.stringify does not
-    // reproduce key order or whitespace, and every genuine delivery would fail
-    // the check. Same reason Meta's webhook is captured here.
-    if (
-      target.includes('/webhooks/whatsapp') ||
-      target.includes('/subscription-payment/webhook/')
-    ) {
-      (req as express.Request & { rawBody?: Buffer }).rawBody = Buffer.from(buf);
-    }
-  },
-}));
+app.use(
+  express.json({
+    limit: '12mb',
+    verify: (req, _res, buf) => {
+      // Meta signs webhook POSTs with X-Hub-Signature-256 over the raw body.
+      //
+      // `verify` hands back a bare http.IncomingMessage, not an express.Request —
+      // `originalUrl` is added by express's own router and is genuinely absent
+      // here, which is why reading it directly failed to compile. `url` carries
+      // the same path at this point in the stack (nothing has mounted or stripped
+      // a prefix yet); the cast keeps `originalUrl` as the preferred read for the
+      // day this runs behind a mount that does rewrite it.
+      const target =
+        (req as express.Request).originalUrl ??
+        (req as { url?: string }).url ??
+        '';
+      // Payment gateways sign the exact bytes they sent, so the parsed body is
+      // useless for verification: JSON.parse followed by JSON.stringify does not
+      // reproduce key order or whitespace, and every genuine delivery would fail
+      // the check. Same reason Meta's webhook is captured here.
+      if (
+        target.includes('/webhooks/whatsapp') ||
+        target.includes('/subscription-payment/webhook/')
+      ) {
+        (req as express.Request & { rawBody?: Buffer }).rawBody =
+          Buffer.from(buf);
+      }
+    },
+  }),
+);
 app.use(express.urlencoded({ extended: true, limit: '12mb' }));
 /*
  * ⚠️ platformAuditMiddleware is NOT mounted here. It lives on the v1 router
@@ -247,7 +261,12 @@ function cleanCliOutput(value?: string): string | undefined {
 }
 
 async function runMigrations(): Promise<void> {
-  const drizzleKit = path.join(process.cwd(), 'node_modules', 'drizzle-kit', 'bin.cjs');
+  const drizzleKit = path.join(
+    process.cwd(),
+    'node_modules',
+    'drizzle-kit',
+    'bin.cjs',
+  );
 
   try {
     await new Promise<void>((resolve, reject) => {
@@ -280,7 +299,9 @@ async function runMigrations(): Promise<void> {
       child.on('error', reject);
       child.on('close', (code) => {
         if (code === 0) return resolve();
-        const error = new Error(`Migration command failed with exit code ${code}`) as Error & {
+        const error = new Error(
+          `Migration command failed with exit code ${code}`,
+        ) as Error & {
           stdout?: string;
           stderr?: string;
         };
@@ -291,7 +312,10 @@ async function runMigrations(): Promise<void> {
     });
     logger.info('Migrations completed successfully');
   } catch (error) {
-    const e = error as NodeJS.ErrnoException & { stdout?: string; stderr?: string };
+    const e = error as NodeJS.ErrnoException & {
+      stdout?: string;
+      stderr?: string;
+    };
     logger.warn('Migrations did not complete cleanly', {
       message: e.message,
       stdout: cleanCliOutput(e.stdout),

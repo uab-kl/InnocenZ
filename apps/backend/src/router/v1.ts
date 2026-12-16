@@ -50,7 +50,8 @@ const v1Router = express.Router();
 v1Router.use(
   refuseViewOnlyWrites({
     userIdOf: async (token) =>
-      (await resolveApiSessionUser(token, { sessions: authRepository }))?.id ?? null,
+      (await resolveApiSessionUser(token, { sessions: authRepository }))?.id ??
+      null,
     rolesOf: (userId) => authRepository.getRolesForUserIds([userId]),
   }),
 );
