@@ -1,20 +1,58 @@
 import { db } from '@/db/index';
 import { ensurePersonCode } from '@/util/member-code';
-import { eq, inArray, and, SQL, or, ilike, asc, desc, sql, isNull } from 'drizzle-orm';
+import {
+  eq,
+  inArray,
+  and,
+  SQL,
+  or,
+  ilike,
+  asc,
+  desc,
+  sql,
+  isNull,
+} from 'drizzle-orm';
 import { JwtControllerClass } from '@/features/jwt/jwt.controller.js';
 import { logger } from '@/util/logger.js';
-import { UserInsertType, UserTable, UserType } from '@/features/user/user.model.js';
-import { UserRoleTable, UserRoleInsertType, UserRoleType } from '@/features/rbac/user-role/user-role.model.js';
-import { RoleInsertType, RoleTable, RoleType } from '@/features/rbac/role/role.model.js';
+import {
+  UserInsertType,
+  UserTable,
+  UserType,
+} from '@/features/user/user.model.js';
+import {
+  UserRoleTable,
+  UserRoleInsertType,
+  UserRoleType,
+} from '@/features/rbac/user-role/user-role.model.js';
+import {
+  RoleInsertType,
+  RoleTable,
+  RoleType,
+} from '@/features/rbac/role/role.model.js';
 import { PortalTable } from '@/features/rbac/portal/portal.model.js';
 import { DbTransaction } from '@/types/db-transaction';
-import { ModuleTable, ModuleType, ModuleInsertType } from '@/features/rbac/module/module.model.js';
-import { PermissionTable, PermissionType, PermissionInsertType } from '@/features/rbac/permission/permission.model.js';
-import { RolePermissionTable, RolePermissionInsertType, RolePermissionType } from '@/features/rbac/role-permission/role-permission.model.js';
+import {
+  ModuleTable,
+  ModuleType,
+  ModuleInsertType,
+} from '@/features/rbac/module/module.model.js';
+import {
+  PermissionTable,
+  PermissionType,
+  PermissionInsertType,
+} from '@/features/rbac/permission/permission.model.js';
+import {
+  RolePermissionTable,
+  RolePermissionInsertType,
+  RolePermissionType,
+} from '@/features/rbac/role-permission/role-permission.model.js';
 import { UserRepositoryClass as UserRepository } from '@/features/user/user.repository.js';
 import { UserRoleRepositoryClass as UserRoleRepository } from '@/features/rbac/user-role/user-role.repository.js';
 import { RolePermissionGroupType } from '@/schema/rbac.schema.js';
-import { ResetPasswordTokenTable, ResetPasswordTokenType } from './auth.model.js';
+import {
+  ResetPasswordTokenTable,
+  ResetPasswordTokenType,
+} from './auth.model.js';
 import { AgencyUserTable } from '@/features/agency/agency.model.js';
 import { OutletUserTable } from '@/features/outlet/outlet.model.js';
 import { portalRoleName } from '@/types/rbac-constant.js';
@@ -26,8 +64,8 @@ export class AuthRepositoryClass {
   constructor(
     private jwtController: JwtControllerClass,
     private userRepository: UserRepository,
-    private userRoleRepository: UserRoleRepository
-  ) { }
+    private userRoleRepository: UserRoleRepository,
+  ) {}
 
   async getUserIdsByRoleId(roleId: string): Promise<string[]> {
     return this.userRoleRepository.getUserIdsByRoleId(roleId);
@@ -36,7 +74,10 @@ export class AuthRepositoryClass {
   async getUserDataByToken(token: string): Promise<UserType | null> {
     try {
       const payload = this.jwtController.verifyToken(token);
-      return this.userRepository.getUserByLoginMethod(payload.loginMethod, payload.loginCriteria);
+      return this.userRepository.getUserByLoginMethod(
+        payload.loginMethod,
+        payload.loginCriteria,
+      );
     } catch (error) {
       logger.error('[AuthRepository.getUserDataByToken] Error:', error);
       return null;
@@ -55,9 +96,11 @@ export class AuthRepositoryClass {
    * `issuedAt` is null for a token minted before `iat` was recorded, and a null
    * must be read as "cannot tell" — never as "old".
    */
-  async getSessionByToken(
-    token: string,
-  ): Promise<{ user: UserType; issuedAt: Date | null; isRefresh: boolean } | null> {
+  async getSessionByToken(token: string): Promise<{
+    user: UserType;
+    issuedAt: Date | null;
+    isRefresh: boolean;
+  } | null> {
     try {
       const payload = this.jwtController.verifyToken(token);
       const user = await this.userRepository.getUserByLoginMethod(
@@ -67,7 +110,8 @@ export class AuthRepositoryClass {
       if (!user) return null;
       return {
         user,
-        issuedAt: typeof payload.iat === 'number' ? new Date(payload.iat * 1000) : null,
+        issuedAt:
+          typeof payload.iat === 'number' ? new Date(payload.iat * 1000) : null,
         // A refresh token opens `/auth/refresh` and nothing else. Untyped means
         // access — see the note on `TokenPayload.type`.
         isRefresh: payload.type === 'refresh',
@@ -78,9 +122,15 @@ export class AuthRepositoryClass {
     }
   }
 
-  async getRolesForUserIds(
-    userIds: string[],
-  ): Promise<Array<{ userId: string; roleId: string; roleName: string; portalId: string | null; portalCode: string | null }>> {
+  async getRolesForUserIds(userIds: string[]): Promise<
+    Array<{
+      userId: string;
+      roleId: string;
+      roleName: string;
+      portalId: string | null;
+      portalCode: string | null;
+    }>
+  > {
     if (userIds.length === 0) return [];
     try {
       const results = await db
@@ -169,51 +219,66 @@ export class AuthRepositoryClass {
 
   async createUserWithRole(
     userData: Omit<UserInsertType, 'id' | 'createdAt' | 'updatedAt'>,
-    roleId: string
+    roleId: string,
+    /** Granted in the same transaction: all the roles, or no account. */
+    extraRoleIds: readonly string[] = [],
   ): Promise<UserType> {
     try {
-      logger.info('[AuthRepository.createUserWithRole] Creating user with role...', {
-        email: maskEmail(userData.email),
-        roleId,
-      });
+      logger.info(
+        '[AuthRepository.createUserWithRole] Creating user with role...',
+        {
+          email: maskEmail(userData.email),
+          roleId,
+        },
+      );
       const newUser = await db.transaction(async (tx) => {
         const user = await this.userRepository.createUser(userData, tx);
-        await this.userRoleRepository.assignRoleToUser(
-          {
-            userId: user.id,
-            roleId,
-            createdBy: userData.createdBy ?? 'system',
-            updatedBy: userData.updatedBy ?? 'system',
-          },
-          tx
-        );
+        for (const grantedRoleId of [roleId, ...extraRoleIds]) {
+          await this.userRoleRepository.assignRoleToUser(
+            {
+              userId: user.id,
+              roleId: grantedRoleId,
+              createdBy: userData.createdBy ?? 'system',
+              updatedBy: userData.updatedBy ?? 'system',
+            },
+            tx,
+          );
+        }
         return user;
       });
       // AFTER the transaction: the id depends on the role that was just granted,
       // and a PR or admin without one is an account nobody can quote.
       await ensurePersonCode(newUser.id);
-      logger.info('[AuthRepository.createUserWithRole] User created with role:', maskEmail(newUser.email));
+      logger.info(
+        '[AuthRepository.createUserWithRole] User created with role:',
+        maskEmail(newUser.email),
+      );
       return newUser;
     } catch (error) {
       // `userData.passwordHash` is a bound value of the insert; createUser has
       // already scrubbed it, and this line never prints the object regardless.
-      logger.error('[AuthRepository.createUserWithRole] Error:', safeErrorFields(error));
+      logger.error(
+        '[AuthRepository.createUserWithRole] Error:',
+        safeErrorFields(error),
+      );
       throw error;
     }
   }
 
-  async getModulesWithPermissions(): Promise<Array<{
-    moduleId: string;
-    moduleName: string;
-    permissionId: string;
-    permissionType: string;
-    description: string;
-    status: string;
-    createdAt: Date;
-    updatedAt: Date;
-    createdBy: string;
-    updatedBy: string;
-  }>> {
+  async getModulesWithPermissions(): Promise<
+    Array<{
+      moduleId: string;
+      moduleName: string;
+      permissionId: string;
+      permissionType: string;
+      description: string;
+      status: string;
+      createdAt: Date;
+      updatedAt: Date;
+      createdBy: string;
+      updatedBy: string;
+    }>
+  > {
     try {
       const results = await db
         .select({
@@ -229,9 +294,12 @@ export class AuthRepositoryClass {
           updatedBy: ModuleTable.updatedBy,
         })
         .from(ModuleTable)
-        .leftJoin(PermissionTable, eq(ModuleTable.id, PermissionTable.moduleId));
+        .leftJoin(
+          PermissionTable,
+          eq(ModuleTable.id, PermissionTable.moduleId),
+        );
 
-      return results.map(r => ({
+      return results.map((r) => ({
         ...r,
         permissionId: r.permissionId ?? '',
         permissionType: r.permissionType || '',
@@ -245,7 +313,9 @@ export class AuthRepositoryClass {
 
   async getUserPermissions(userId: string): Promise<RolePermissionGroupType[]> {
     try {
-      logger.info('[AuthRepository.getUserPermissions] Getting user permissions...');
+      logger.info(
+        '[AuthRepository.getUserPermissions] Getting user permissions...',
+      );
       const results = await db
         .select({
           id: RolePermissionTable.id,
@@ -273,8 +343,14 @@ export class AuthRepositoryClass {
         })
         .from(UserRoleTable)
         .innerJoin(RoleTable, eq(UserRoleTable.roleId, RoleTable.id))
-        .innerJoin(RolePermissionTable, eq(UserRoleTable.roleId, RolePermissionTable.roleId))
-        .innerJoin(PermissionTable, eq(RolePermissionTable.permissionId, PermissionTable.id))
+        .innerJoin(
+          RolePermissionTable,
+          eq(UserRoleTable.roleId, RolePermissionTable.roleId),
+        )
+        .innerJoin(
+          PermissionTable,
+          eq(RolePermissionTable.permissionId, PermissionTable.id),
+        )
         .innerJoin(ModuleTable, eq(PermissionTable.moduleId, ModuleTable.id))
         .leftJoin(PortalTable, eq(ModuleTable.portalId, PortalTable.id))
         .where(
@@ -286,7 +362,9 @@ export class AuthRepositoryClass {
           ),
         );
 
-      logger.info('[AuthRepository.getUserPermissions] User permissions fetched successfully');
+      logger.info(
+        '[AuthRepository.getUserPermissions] User permissions fetched successfully',
+      );
       return results;
     } catch (error) {
       logger.error('[AuthRepository.getUserPermissions] Error:', error);
@@ -317,8 +395,14 @@ export class AuthRepositoryClass {
         .select({ id: RolePermissionTable.id })
         .from(UserRoleTable)
         .innerJoin(RoleTable, eq(UserRoleTable.roleId, RoleTable.id))
-        .innerJoin(RolePermissionTable, eq(UserRoleTable.roleId, RolePermissionTable.roleId))
-        .innerJoin(PermissionTable, eq(RolePermissionTable.permissionId, PermissionTable.id))
+        .innerJoin(
+          RolePermissionTable,
+          eq(UserRoleTable.roleId, RolePermissionTable.roleId),
+        )
+        .innerJoin(
+          PermissionTable,
+          eq(RolePermissionTable.permissionId, PermissionTable.id),
+        )
         .innerJoin(ModuleTable, eq(PermissionTable.moduleId, ModuleTable.id))
         .where(
           and(
@@ -359,7 +443,6 @@ export class AuthRepositoryClass {
       return false;
     }
   }
-
 
   /**
    * The portal a module belongs to — `agency`, `outlet`, `admin`, or null.
@@ -467,8 +550,14 @@ export class AuthRepositoryClass {
         })
         .from(RoleTable)
         .innerJoin(PortalTable, eq(RoleTable.portalId, PortalTable.id))
-        .innerJoin(RolePermissionTable, eq(RolePermissionTable.roleId, RoleTable.id))
-        .innerJoin(PermissionTable, eq(RolePermissionTable.permissionId, PermissionTable.id))
+        .innerJoin(
+          RolePermissionTable,
+          eq(RolePermissionTable.roleId, RoleTable.id),
+        )
+        .innerJoin(
+          PermissionTable,
+          eq(RolePermissionTable.permissionId, PermissionTable.id),
+        )
         .innerJoin(ModuleTable, eq(PermissionTable.moduleId, ModuleTable.id))
         .where(
           and(
@@ -563,24 +652,37 @@ export class AuthRepositoryClass {
     return roles.some((r) => r.portalCode === portalCode);
   }
 
-  async createResetPasswordToken(userId: string, token: string, expiresAt: Date): Promise<void> {
+  async createResetPasswordToken(
+    userId: string,
+    token: string,
+    expiresAt: Date,
+  ): Promise<void> {
     try {
-      await db.delete(ResetPasswordTokenTable).where(eq(ResetPasswordTokenTable.userId, userId));
+      await db
+        .delete(ResetPasswordTokenTable)
+        .where(eq(ResetPasswordTokenTable.userId, userId));
       await db.insert(ResetPasswordTokenTable).values({
         userId,
         token,
         expiresAt,
       });
-      logger.info('[AuthRepository.createResetPasswordToken] Reset password token created successfully');
+      logger.info(
+        '[AuthRepository.createResetPasswordToken] Reset password token created successfully',
+      );
     } catch (error) {
       // The raw reset token is a bound value — a live sign-in link if printed.
       redactQueryError(error);
-      logger.error('[AuthRepository.createResetPasswordToken] Error:', safeErrorFields(error));
+      logger.error(
+        '[AuthRepository.createResetPasswordToken] Error:',
+        safeErrorFields(error),
+      );
       throw error;
     }
   }
 
-  async getPasswordResetToken(token: string): Promise<ResetPasswordTokenType | null> {
+  async getPasswordResetToken(
+    token: string,
+  ): Promise<ResetPasswordTokenType | null> {
     const rows = await db
       .select()
       .from(ResetPasswordTokenTable)
@@ -641,7 +743,9 @@ export class AuthRepositoryClass {
           sessionsValidFrom: cutoff,
           updatedAt: new Date(),
           ...(options.updatedBy ? { updatedBy: options.updatedBy } : {}),
-          ...(options.clearLockout ? { failedLoginAttempts: 0, lockedUntil: null } : {}),
+          ...(options.clearLockout
+            ? { failedLoginAttempts: 0, lockedUntil: null }
+            : {}),
         })
         .where(eq(UserTable.id, userId));
     } catch (error) {

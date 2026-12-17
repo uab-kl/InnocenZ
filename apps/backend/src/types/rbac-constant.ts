@@ -4,7 +4,8 @@ export const permissionTypeCode = {
   CREATE: 'create',
 } as const;
 
-export type PermissionTypeCode = (typeof permissionTypeCode)[keyof typeof permissionTypeCode];
+export type PermissionTypeCode =
+  (typeof permissionTypeCode)[keyof typeof permissionTypeCode];
 
 export const permissionTypeValues = Object.values(permissionTypeCode) as [
   PermissionTypeCode,
@@ -52,6 +53,8 @@ export const portalRoleName = {
    * vouchers — which is the whole reason the owner asked for the role.
    */
   GUARANTOR: 'Guarantor',
+  /** Looks, never changes. Held BESIDE another role — middlewares/view-only.ts. */
+  VIEWER: 'Viewer',
   /**
    * @deprecated Not seeded. Kept for legacy user_role rows / requireRole expand
    * until migration remaps them onto Owner.
@@ -79,6 +82,9 @@ export const SEEDED_PORTAL_ROLES: ReadonlyArray<{
   { roleName: portalRoleName.DIRECTOR, portal: 'outlet' },
   { roleName: portalRoleName.GUARANTOR, portal: 'outlet' },
   { roleName: portalRoleName.PR, portal: null },
+  // Seeded so it cannot be renamed or deleted: middlewares/view-only.ts finds it
+  // by name, and a renamed Viewer would hand its holders full admin.
+  { roleName: portalRoleName.VIEWER, portal: null },
 ];
 
 /**
@@ -101,7 +107,10 @@ export const SEEDED_PORTAL_ROLES: ReadonlyArray<{
  * operator sees the role reappear as though nothing happened. Refusing is the
  * only honest answer.
  */
-export function isSeededRole(roleName: string, portalCode: string | null): boolean {
+export function isSeededRole(
+  roleName: string,
+  portalCode: string | null,
+): boolean {
   const name = roleName.trim().toLowerCase();
   return SEEDED_PORTAL_ROLES.some(
     (seed) =>

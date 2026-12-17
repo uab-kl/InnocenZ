@@ -45,6 +45,7 @@ export function CreateAdminSheet({
 			displayName: "",
 			password: "",
 			status: "active" as "active" | "inactive",
+			viewOnly: false,
 		},
 		onSubmit: async ({ value }) => {
 			const parsed = CreateAdminSchema.safeParse(value);
@@ -209,6 +210,33 @@ export function CreateAdminSheet({
 											}
 											disabled={isSubmitting}
 											aria-label={t.admin.toggleAdminActive}
+										/>
+									</div>
+								</Field>
+							)}
+						</form.Field>
+
+						<form.Field name="viewOnly">
+							{(field) => (
+								<Field>
+									<div className="flex items-center justify-between gap-4 rounded-lg border border-border p-4">
+										<div className="space-y-1">
+											<FieldLabel htmlFor="create-admin-view-only">
+												{t.admin.viewOnly}
+											</FieldLabel>
+											<p
+												id="create-admin-view-only-hint"
+												className="text-sm text-muted-foreground"
+											>
+												{t.admin.viewOnlyHint}
+											</p>
+										</div>
+										<Switch
+											id="create-admin-view-only"
+											checked={field.state.value}
+											onCheckedChange={field.handleChange}
+											disabled={isSubmitting}
+											aria-describedby="create-admin-view-only-hint"
 										/>
 									</div>
 								</Field>
