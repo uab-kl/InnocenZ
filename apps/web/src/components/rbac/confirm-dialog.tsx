@@ -32,6 +32,8 @@ interface ConfirmDialogProps {
 	 * same fact, so a caller cannot pass the wrong half of it.
 	 */
 	error?: Error | null;
+	/** Red unless the confirmed act changes nothing. */
+	confirmVariant?: "destructive" | "default";
 }
 
 export function ConfirmDialog({
@@ -43,6 +45,7 @@ export function ConfirmDialog({
 	onConfirm,
 	isPending = false,
 	error = null,
+	confirmVariant = "destructive",
 }: ConfirmDialogProps) {
 	const { t } = usePortalLocale();
 	return (
@@ -70,7 +73,7 @@ export function ConfirmDialog({
 					</Button>
 					<Button
 						type="button"
-						variant="destructive"
+						variant={confirmVariant}
 						onClick={onConfirm}
 						disabled={isPending}
 					>

@@ -26,6 +26,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SignupMemberRouteImport } from './routes/signup-member'
+import { Route as ViewAsRouteImport } from './routes/view-as'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAuditLogRouteRouteImport } from './routes/admin/audit-log/route'
 import { Route as AdminBusinessRouteRouteImport } from './routes/admin/business/route'
@@ -168,6 +169,11 @@ const SignupRoute = SignupRouteImport.update({
 const SignupMemberRoute = SignupMemberRouteImport.update({
   id: '/signup-member',
   path: '/signup-member',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViewAsRoute = ViewAsRouteImport.update({
+  id: '/view-as',
+  path: '/view-as',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -490,6 +496,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/signup-member': typeof SignupMemberRoute
+  '/view-as': typeof ViewAsRoute
   '/admin/audit-log': typeof AdminAuditLogRouteRouteWithChildren
   '/admin/business': typeof AdminBusinessRouteRouteWithChildren
   '/admin/rbac': typeof AdminRbacRouteRouteWithChildren
@@ -564,6 +571,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/signup-member': typeof SignupMemberRoute
+  '/view-as': typeof ViewAsRoute
   '/admin/business': typeof AdminBusinessRouteRouteWithChildren
   '/admin/rbac': typeof AdminRbacRouteRouteWithChildren
   '/admin/user-management': typeof AdminUserManagementRouteRouteWithChildren
@@ -641,6 +649,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/signup-member': typeof SignupMemberRoute
+  '/view-as': typeof ViewAsRoute
   '/admin/audit-log': typeof AdminAuditLogRouteRouteWithChildren
   '/admin/business': typeof AdminBusinessRouteRouteWithChildren
   '/admin/rbac': typeof AdminRbacRouteRouteWithChildren
@@ -720,6 +729,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/signup-member'
+    | '/view-as'
     | '/admin/audit-log'
     | '/admin/business'
     | '/admin/rbac'
@@ -794,6 +804,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/signup-member'
+    | '/view-as'
     | '/admin/business'
     | '/admin/rbac'
     | '/admin/user-management'
@@ -870,6 +881,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/signup-member'
+    | '/view-as'
     | '/admin/audit-log'
     | '/admin/business'
     | '/admin/rbac'
@@ -948,6 +960,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   SignupMemberRoute: typeof SignupMemberRoute
+  ViewAsRoute: typeof ViewAsRoute
   InviteOrgMemberRoute: typeof InviteOrgMemberRoute
 }
 
@@ -1070,6 +1083,13 @@ declare module '@tanstack/react-router' {
       path: '/signup-member'
       fullPath: '/signup-member'
       preLoaderRoute: typeof SignupMemberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/view-as': {
+      id: '/view-as'
+      path: '/view-as'
+      fullPath: '/view-as'
+      preLoaderRoute: typeof ViewAsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -1685,17 +1705,9 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   SignupMemberRoute: SignupMemberRoute,
+  ViewAsRoute: ViewAsRoute,
   InviteOrgMemberRoute: InviteOrgMemberRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}

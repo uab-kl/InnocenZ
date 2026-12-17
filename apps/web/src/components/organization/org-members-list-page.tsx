@@ -60,6 +60,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
+import { useViewAs } from "@/components/view-as/use-view-as";
 import { useAuth } from "@/lib/auth-context";
 import { toMutationError } from "@/lib/mutation-error";
 import { usePortalLocale } from "@/lib/portal-i18n/context";
@@ -150,6 +151,7 @@ export function OrgMembersListPage({
 	const { t } = usePortalLocale();
 	const { logout } = useAuth();
 	const isAgency = orgKind === "agency";
+	const { canViewAs, askViewAs, viewAsDialog } = useViewAs();
 
 	const [searchInput, setSearchInput] = useState("");
 	const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -574,6 +576,23 @@ export function OrgMembersListPage({
 															>
 																{t.adminOrg.memberPageTitle}
 															</DropdownMenuItem>
+															{canViewAs && row.status === "active" && (
+																<DropdownMenuItem
+																	onSelect={() =>
+																		askViewAs({
+																			userId: row.userId,
+																			name:
+																				row.username ||
+																				row.memberCode ||
+																				t.adminUsers.thisAccount,
+																			app: "portal",
+																			org: { kind: orgKind, id: row.orgId },
+																		})
+																	}
+																>
+																	{t.admin.viewAs}
+																</DropdownMenuItem>
+															)}
 															<DropdownMenuItem
 																disabled={actionId === row.membershipId}
 																onSelect={() => {
@@ -729,6 +748,7 @@ export function OrgMembersListPage({
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
+			{viewAsDialog}
 		</PageShell>
 	);
 }

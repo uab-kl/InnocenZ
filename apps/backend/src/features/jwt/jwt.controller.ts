@@ -2,6 +2,7 @@ import jwt, { JwtPayload } from 'jsonwebtoken';
 import { UserTokenInfo } from './jwt.model.js';
 import { logger } from '@/util/logger.js';
 import { env } from '@/env';
+import { VIEW_AS_MINUTES } from '@/features/auth/view-as.js';
 
 interface TokenPayload extends JwtPayload, UserTokenInfo {
   /**
@@ -20,6 +21,12 @@ interface TokenPayload extends JwtPayload, UserTokenInfo {
    * deploy. Only an explicit `'refresh'` is turned away.
    */
   type?: 'access' | 'refresh';
+  /**
+   * A "view as" pass: `user` is whose screen it is, `by` is who is looking. Such
+   * a token carries NO login name, so it opens nothing except through
+   * `AuthRepository.getSessionByToken`. Rules: features/auth/view-as.ts.
+   */
+  viewAs?: { user: string; by: string };
 }
 
 class JwtControllerClass {
@@ -42,7 +49,8 @@ class JwtControllerClass {
 
     return jwt.sign({ ...userTokenInfo, type: 'access' }, this.privateKey, {
       algorithm: env.JWT_ALGORITHM as jwt.Algorithm,
-      expiresIn: env.JWT_ACCESS_TOKEN_EXPIRATION as jwt.SignOptions['expiresIn'],
+      expiresIn:
+        env.JWT_ACCESS_TOKEN_EXPIRATION as jwt.SignOptions['expiresIn'],
     });
   }
 
@@ -53,8 +61,28 @@ class JwtControllerClass {
 
     return jwt.sign({ ...userTokenInfo, type: 'refresh' }, this.privateKey, {
       algorithm: env.JWT_ALGORITHM as jwt.Algorithm,
-      expiresIn: env.JWT_REFRESH_TOKEN_EXPIRATION as jwt.SignOptions['expiresIn'],
+      expiresIn:
+        env.JWT_REFRESH_TOKEN_EXPIRATION as jwt.SignOptions['expiresIn'],
     });
+  }
+
+  /** A pass to look at somebody's screen. Short, and with no refresh token. */
+  generateViewAsToken(
+    user: string,
+    by: string,
+  ): { token: string; expiresAt: number } {
+    if (!this.privateKey) {
+      throw new Error('Private key is not defined in environment variables');
+    }
+    const token = jwt.sign(
+      { type: 'access', viewAs: { user, by } },
+      this.privateKey,
+      {
+        algorithm: env.JWT_ALGORITHM as jwt.Algorithm,
+        expiresIn: VIEW_AS_MINUTES * 60,
+      },
+    );
+    return { token, expiresAt: (this.verifyToken(token).exp ?? 0) * 1000 };
   }
 
   verifyToken(token: string): TokenPayload {
@@ -75,8 +103,20 @@ class JwtControllerClass {
  * nothing else. An UNTYPED token may, because every token minted before the
  * `type` claim existed is untyped and those sessions have to keep working.
  */
-export function isRefreshToken(payload: { type?: string } | null | undefined): boolean {
+export function isRefreshToken(
+  payload: { type?: string } | null | undefined,
+): boolean {
   return payload?.type === 'refresh';
+}
+
+/**
+ * Does this token SAY it is a "view as" pass? Read without checking the
+ * signature, because it is only ever used to refuse: a forged or expired pass
+ * must be refused a change just as a good one is.
+ */
+export function isViewAsToken(token: string): boolean {
+  const payload = jwt.decode(token);
+  return typeof payload === 'object' && payload !== null && 'viewAs' in payload;
 }
 
 export { JwtControllerClass };

@@ -1,6 +1,7 @@
 import { Request } from 'express';
 import { authRepository, userRoleRepository } from '@/composition-root';
 import { resolveApiSessionUser } from '@/features/auth/session-guard';
+import { isViewAsToken } from '@/features/jwt/jwt.controller';
 import type { UserType } from '@/features/user/user.model';
 import type { DbTransaction } from '@/types/db-transaction';
 
@@ -19,12 +20,18 @@ export interface GraphQLContext {
   user: UserType | null;
   userRoles: UserRoleContext[];
   isAdmin: boolean;
+  /** Looking at somebody else's screen (features/auth/view-as.ts): no mutation. */
+  isPass?: boolean;
   req: Request;
   tx?: DbTransaction;
   auditLogged?: boolean;
 }
 
-export async function createContext({ req }: { req: Request }): Promise<GraphQLContext> {
+export async function createContext({
+  req,
+}: {
+  req: Request;
+}): Promise<GraphQLContext> {
   const context: GraphQLContext = {
     user: null,
     userRoles: [],
@@ -49,12 +56,15 @@ export async function createContext({ req }: { req: Request }): Promise<GraphQLC
      * `getUserDataByToken`, which checks the signature only, so a session a
      * password change had ended, or a refresh token, still worked here.
      */
-    const user = await resolveApiSessionUser(token, { sessions: authRepository });
+    const user = await resolveApiSessionUser(token, {
+      sessions: authRepository,
+    });
     if (!user) {
       return context;
     }
 
     context.user = user;
+    context.isPass = isViewAsToken(token);
     req.user = user;
 
     /*

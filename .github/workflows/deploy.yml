@@ -44,6 +44,10 @@ concurrency:
   group: deploy-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Every minute is billed, per job and rounded up, from one pool for all private
+# uab-kl repositories. No `cache-to: type=gha` in the build jobs: saving that
+# cache took 2 to 4 minutes per job, and all it saved was a 20 second install.
+# timeout-minutes: a job that hangs would be billed for six hours.
 jobs:
   prepare:
     runs-on: ubuntu-latest
@@ -92,6 +96,7 @@ jobs:
   frontend:
     needs: prepare
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -138,12 +143,11 @@ jobs:
             VITE_R2_PUBLIC_URL=${{ steps.vite.outputs.r2 }}
             VITE_OUTLET_ROLE_ID=${{ steps.vite.outputs.outlet_role }}
             VITE_AGENCY_ROLE_ID=${{ steps.vite.outputs.agency_role }}
-          cache-from: type=gha,scope=frontend-${{ needs.prepare.outputs.environment }}
-          cache-to: type=gha,mode=max,scope=frontend-${{ needs.prepare.outputs.environment }}
 
   backend:
     needs: prepare
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -164,8 +168,6 @@ jobs:
           file: ./apps/backend/Dockerfile
           push: true
           tags: ${{ needs.prepare.outputs.backend_tags }}
-          cache-from: type=gha,scope=backend-${{ needs.prepare.outputs.environment }}
-          cache-to: type=gha,mode=max,scope=backend-${{ needs.prepare.outputs.environment }}
 
   rollout:
     needs: [prepare, frontend, backend]

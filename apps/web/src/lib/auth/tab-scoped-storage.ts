@@ -1,3 +1,5 @@
+import { isViewAsTab } from "@/lib/auth/view-as-tab";
+
 /**
  * Per-tab session values, with localStorage as a seed for brand-new tabs only.
  *
@@ -17,8 +19,10 @@ function tabStore(): Storage | null {
 	return typeof window === "undefined" ? null : window.sessionStorage;
 }
 
+/** Null in a "View as" tab too: whose screen it shows is nobody else's business. */
 function seedStore(): Storage | null {
-	return typeof window === "undefined" ? null : window.localStorage;
+	if (typeof window === "undefined" || isViewAsTab()) return null;
+	return window.localStorage;
 }
 
 function pinFlag(key: string): string {

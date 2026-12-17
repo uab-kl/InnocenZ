@@ -57,7 +57,8 @@ import { AgencyUserTable } from '@/features/agency/agency.model.js';
 import { OutletUserTable } from '@/features/outlet/outlet.model.js';
 import { portalRoleName } from '@/types/rbac-constant.js';
 import { SYSTEM_ACTOR } from '@/util/actor.js';
-import { floorToSecond } from './session-cutoff.js';
+import { floorToSecond, isTokenBeforeCutoff } from './session-cutoff.js';
+import { mayBeViewed, mayViewAs } from './view-as.js';
 import { redactQueryError, safeErrorFields } from './query-error-redaction.js';
 import { maskEmail } from '@/features/account-code/masks.js';
 export class AuthRepositoryClass {
@@ -74,6 +75,8 @@ export class AuthRepositoryClass {
   async getUserDataByToken(token: string): Promise<UserType | null> {
     try {
       const payload = this.jwtController.verifyToken(token);
+      // A pass to look is not a signed-in person (view-as.ts).
+      if (payload.viewAs) return null;
       return this.userRepository.getUserByLoginMethod(
         payload.loginMethod,
         payload.loginCriteria,
@@ -100,13 +103,17 @@ export class AuthRepositoryClass {
     user: UserType;
     issuedAt: Date | null;
     isRefresh: boolean;
+    /** The admin looking, when this is a "view as" pass (view-as.ts). */
+    viewedBy: string | null;
   } | null> {
     try {
       const payload = this.jwtController.verifyToken(token);
-      const user = await this.userRepository.getUserByLoginMethod(
-        payload.loginMethod,
-        payload.loginCriteria,
-      );
+      const user = payload.viewAs
+        ? await this.userRepository.getUserById(payload.viewAs.user)
+        : await this.userRepository.getUserByLoginMethod(
+            payload.loginMethod,
+            payload.loginCriteria,
+          );
       if (!user) return null;
       return {
         user,
@@ -115,11 +122,33 @@ export class AuthRepositoryClass {
         // A refresh token opens `/auth/refresh` and nothing else. Untyped means
         // access — see the note on `TokenPayload.type`.
         isRefresh: payload.type === 'refresh',
+        viewedBy: payload.viewAs?.by ?? null,
       };
     } catch (error) {
       logger.error('[AuthRepository.getSessionByToken] Error:', error);
       return null;
     }
+  }
+
+  /**
+   * Is this "view as" pass still good? Asked on EVERY request it makes, so
+   * disabling the viewer, ending their sessions, taking their role back, or
+   * making the other account an admin ends the pass at once.
+   */
+  async viewAsStillAllowed(pass: {
+    by: string;
+    user: string;
+    issuedAt: Date | null;
+  }): Promise<boolean> {
+    const viewer = await this.userRepository.getUserById(pass.by);
+    if (!viewer || viewer.status !== 'active') return false;
+    if (isTokenBeforeCutoff(pass.issuedAt, viewer.sessionsValidFrom))
+      return false;
+    const roles = await this.getRolesForUserIds([pass.by, pass.user]);
+    return (
+      mayViewAs(roles.filter((role) => role.userId === pass.by)) &&
+      mayBeViewed(roles.filter((role) => role.userId === pass.user))
+    );
   }
 
   async getRolesForUserIds(userIds: string[]): Promise<

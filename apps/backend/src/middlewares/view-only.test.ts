@@ -41,6 +41,7 @@ beforeAll(async () => {
       },
       rolesOf: async (id) =>
         (ROLES[id] ?? []).map((roleName) => ({ roleName })),
+      isPass: (token) => token.startsWith('pass-'),
     }),
   );
   v1.use((req, res) => {

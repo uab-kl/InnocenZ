@@ -1,9 +1,26 @@
 import { Router } from 'express';
-import { authController, agencyRepository, otpController, orgMemberInviteController, outletRepository, signupEmailCodes, subscriptionRepository } from '@/composition-root.js';
+import {
+  authController,
+  agencyRepository,
+  otpController,
+  orgMemberInviteController,
+  outletRepository,
+  signupEmailCodes,
+  subscriptionRepository,
+} from '@/composition-root.js';
 import { uploadRegisterProfileImage } from '@/middlewares/upload-profile-image';
 import authenticateJWT from '@/middlewares/authenticate-jwt.js';
 import optionalAuthenticateJWT from '@/middlewares/optional-authenticate-jwt.js';
 import { env } from '@/env.js';
+import {
+  authRepository,
+  jwtController,
+  userRepository,
+} from '@/composition-root.js';
+import { writeAuditLog } from '@/features/audit-log/audit-log.wrapper.js';
+import { suspendedOrgBlock } from './org-status.js';
+import { VIEW_AS_MINUTES } from './view-as.js';
+import { viewAsHandler } from './view-as.controller.js';
 import {
   forgotPasswordLimiter,
   forgotPasswordPerEmailLimiter,
@@ -18,6 +35,7 @@ import {
   registerLimiter,
   resetPasswordLimiter,
   signupEmailCodeGlobalLimiter,
+  viewAsLimiter,
 } from '@/middlewares/rate-limit.js';
 import {
   contactChangeController,
@@ -48,7 +66,38 @@ router.post('/login', loginLimiter, authController.login.bind(authController));
  * sharing login's counter would let those refreshes lock a whole venue out of
  * signing in. See `refreshLimiter`.
  */
-router.post('/refresh', refreshLimiter, authController.refresh.bind(authController));
+router.post(
+  '/refresh',
+  refreshLimiter,
+  authController.refresh.bind(authController),
+);
+
+/*
+ * A view-only admin asks to look at somebody's screen. Not a sign-in: the pass
+ * it gives can change nothing and ends by itself (./view-as.ts).
+ */
+router.post(
+  '/view-as',
+  viewAsLimiter,
+  authenticateJWT,
+  viewAsHandler({
+    userById: (id) => userRepository.getUserById(id),
+    rolesOf: (ids) => authRepository.getRolesForUserIds(ids),
+    orgBlock: suspendedOrgBlock,
+    record: async (req, target) => {
+      await writeAuditLog(req, {
+        action: 'VIEW_AS',
+        entity: 'user',
+        entityId: target.id,
+        newData: { lookedAt: target.name, minutes: VIEW_AS_MINUTES },
+      });
+      // Written above, in full: the audit middleware must not add a second row.
+      req.auditLogged = true;
+    },
+    passFor: (target, viewer) =>
+      jwtController.generateViewAsToken(target, viewer),
+  }),
+);
 
 router.get(
   '/org-member-invite',
@@ -126,7 +175,9 @@ router.get('/agencies', async (req, res) => {
       r2PublicUrl,
     });
   } catch {
-    res.status(500).json({ success: false, message: 'Could not list agencies', data: null });
+    res
+      .status(500)
+      .json({ success: false, message: 'Could not list agencies', data: null });
   }
 });
 
@@ -184,7 +235,9 @@ router.get('/signup-packages', async (req, res) => {
     }));
     res.status(200).json({ success: true, message: 'OK', data });
   } catch {
-    res.status(500).json({ success: false, message: 'Could not list packages', data: null });
+    res
+      .status(500)
+      .json({ success: false, message: 'Could not list packages', data: null });
   }
 });
 
@@ -365,8 +418,16 @@ router.post(
 // TOTP enrolment. Both require a signed-in caller and act only on THEIR OWN
 // account — there is no user id in either route, so one user cannot enrol or
 // confirm a factor on another's behalf.
-router.post('/mfa/enroll', authenticateJWT, authController.enrollMfa.bind(authController));
-router.post('/mfa/confirm', authenticateJWT, authController.confirmMfa.bind(authController));
+router.post(
+  '/mfa/enroll',
+  authenticateJWT,
+  authController.enrollMfa.bind(authController),
+);
+router.post(
+  '/mfa/confirm',
+  authenticateJWT,
+  authController.confirmMfa.bind(authController),
+);
 /**
  * Serves two callers: a public sign-up with no token, and an admin creating
  * another admin with one. optionalAuthenticateJWT reads the token when it is
@@ -384,14 +445,22 @@ router.post(
  * profile photo parsed and written. Putting it after the upload would hand the
  * expensive half away for free.
  */
-router.post('/register', registerLimiter, optionalAuthenticateJWT, (req, res, next) => {
-  uploadRegisterProfileImage.single('profileImage')(req, res, (err) => {
-    if (err) {
-      return res.status(400).json({ success: false, message: err.message, data: null });
-    }
-    next();
-  });
-}, authController.registerUser.bind(authController));
+router.post(
+  '/register',
+  registerLimiter,
+  optionalAuthenticateJWT,
+  (req, res, next) => {
+    uploadRegisterProfileImage.single('profileImage')(req, res, (err) => {
+      if (err) {
+        return res
+          .status(400)
+          .json({ success: false, message: err.message, data: null });
+      }
+      next();
+    });
+  },
+  authController.registerUser.bind(authController),
+);
 
 /**
  * Active VENUES for the member sign-up picker — the twin of `/agencies` above,

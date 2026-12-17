@@ -1,3 +1,5 @@
+// First: in the look-only web build it decides where everything is stored.
+import './src/lib/view-only-build';
 import { registerRootComponent } from 'expo';
 
 import App from './src/app/App';

@@ -111,6 +111,11 @@ module.exports = ({ config }) => {
       ],
     ],
   };
+  // Served under a path of the website (the look-only build, apps/web/Dockerfile).
+  const webBasePath = process.env.EXPO_PUBLIC_WEB_BASE_PATH?.trim();
+  if (webBasePath) {
+    next.experiments = { ...config.experiments, baseUrl: webBasePath };
+  }
   // Always sync native label from resolved name (preview env → beta).
   next = withAndroidAppDisplayName(next, appName);
   return next;

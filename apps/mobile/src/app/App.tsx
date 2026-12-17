@@ -16,10 +16,12 @@ import { PrEarningsProvider } from '../lib/pr-earnings';
 import { PaymentHistoryProvider } from '../lib/payment-history';
 import { SignedPvProvider } from '../lib/signed-pv';
 import { PrNavProvider, usePrNav } from '../lib/pr-nav';
+import { VIEW_ONLY_BUILD } from '../lib/view-only-build';
 import { LocaleProvider } from '../i18n';
 import { PhoneFrame } from '../components/PhoneFrame';
 import { BootSplash } from '../components/BootSplash';
 import { BottomNav } from '../components/BottomNav';
+import { ViewAsStrip, ViewEnded } from '../components/ViewOnlyScreens';
 import { TopBar } from '../components/TopBar';
 import { LoginScreen } from '../screens/LoginScreen';
 import { SignUpScreen } from '../screens/sign-up';
@@ -41,27 +43,51 @@ function LoggedInShell() {
   return (
     <ShiftSessionProvider>
       <ActiveShiftProvider>
-      <PrEarningsProvider>
-      <PaymentHistoryProvider>
-      <SignedPvProvider>
-        <PhoneFrame
-          header={showTabBar ? <TopBar onOpenProfile={() => setTab('profile')} /> : null}
-          footer={showTabBar ? <BottomNav active={tab} onChange={setTab} /> : null}
-        >
-          {route.name === 'scan' && (
-            <ScanScreen category={route.category} mode={route.mode} editId={route.editId} />
-          )}
-          {route.name === 'pvDetail' && <PvDetailScreen pvId={route.pvId} />}
-          {route.name === 'security' && <SecurityScreen />}
-          {route.name === 'tabs' && tab === 'shifts' && <ShiftsScreen onNavigate={setTab} />}
-          {route.name === 'tabs' && tab === 'checkin' && <CheckInScreen onNavigate={setTab} />}
-          {route.name === 'tabs' && tab === 'payment' && <PaymentScreen onNavigate={setTab} />}
-          {route.name === 'tabs' && tab === 'history' && <HistoryScreen onNavigate={setTab} />}
-          {route.name === 'tabs' && tab === 'profile' && <ProfileScreen onNavigate={setTab} />}
-        </PhoneFrame>
-      </SignedPvProvider>
-      </PaymentHistoryProvider>
-      </PrEarningsProvider>
+        <PrEarningsProvider>
+          <PaymentHistoryProvider>
+            <SignedPvProvider>
+              <PhoneFrame
+                header={
+                  showTabBar ? (
+                    <TopBar onOpenProfile={() => setTab('profile')} />
+                  ) : null
+                }
+                footer={
+                  showTabBar ? (
+                    <BottomNav active={tab} onChange={setTab} />
+                  ) : null
+                }
+              >
+                {route.name === 'scan' && (
+                  <ScanScreen
+                    category={route.category}
+                    mode={route.mode}
+                    editId={route.editId}
+                  />
+                )}
+                {route.name === 'pvDetail' && (
+                  <PvDetailScreen pvId={route.pvId} />
+                )}
+                {route.name === 'security' && <SecurityScreen />}
+                {route.name === 'tabs' && tab === 'shifts' && (
+                  <ShiftsScreen onNavigate={setTab} />
+                )}
+                {route.name === 'tabs' && tab === 'checkin' && (
+                  <CheckInScreen onNavigate={setTab} />
+                )}
+                {route.name === 'tabs' && tab === 'payment' && (
+                  <PaymentScreen onNavigate={setTab} />
+                )}
+                {route.name === 'tabs' && tab === 'history' && (
+                  <HistoryScreen onNavigate={setTab} />
+                )}
+                {route.name === 'tabs' && tab === 'profile' && (
+                  <ProfileScreen onNavigate={setTab} />
+                )}
+              </PhoneFrame>
+            </SignedPvProvider>
+          </PaymentHistoryProvider>
+        </PrEarningsProvider>
       </ActiveShiftProvider>
     </ShiftSessionProvider>
   );
@@ -94,7 +120,18 @@ function AppShell() {
   if (!me && offline) {
     return (
       <PhoneFrame scroll={false}>
-        <BootSplash offline={{ onRetry: () => void resume(), onSignOut: signOut }} />
+        <BootSplash
+          offline={{ onRetry: () => void resume(), onSignOut: signOut }}
+        />
+      </PhoneFrame>
+    );
+  }
+
+  // The look-only web build has no sign-in screen: no pass, nothing to show.
+  if (!me && VIEW_ONLY_BUILD) {
+    return (
+      <PhoneFrame scroll={false}>
+        <ViewEnded />
       </PhoneFrame>
     );
   }
@@ -175,6 +212,7 @@ export const App = () => {
       <LocaleProvider>
         <SessionProvider>
           <StatusBar barStyle="light-content" />
+          {VIEW_ONLY_BUILD && <ViewAsStrip />}
           <AppShell />
         </SessionProvider>
       </LocaleProvider>

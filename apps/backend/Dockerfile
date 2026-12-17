@@ -25,12 +25,8 @@ RUN pnpm install --frozen-lockfile
 # boot to run migrations in production. `pnpm deploy` materializes just
 # this app's own resolved dependency tree (not the whole workspace's
 # combined node_modules) into an isolated directory.
-FROM base AS builder
-# This workspace uses node-linker=hoisted (see .npmrc), so pnpm materializes
-# both a root node_modules and a per-package one (with .bin shims like
-# esbuild) — both must be carried over from the deps stage.
-COPY --from=deps /app/node_modules ./node_modules
-COPY --from=deps /app/apps/backend/node_modules ./apps/backend/node_modules
+# On top of deps: copying its node_modules into a fresh stage only cost time.
+FROM deps AS builder
 COPY . .
 RUN pnpm --filter innocenz-backend run build
 RUN pnpm --filter innocenz-backend deploy --legacy --config.allow-unused-patches=true /deploy

@@ -22,12 +22,8 @@ RUN pnpm install --frozen-lockfile
 # `pnpm deploy` materializes just this app's own resolved production
 # dependency tree (not the whole workspace's combined node_modules) into an
 # isolated directory.
-FROM base AS builder
-# This workspace uses node-linker=hoisted (see .npmrc), so pnpm materializes
-# both a root node_modules and a per-package one (with .bin shims like
-# vite) — both must be carried over from the deps stage.
-COPY --from=deps /app/node_modules ./node_modules
-COPY --from=deps /app/apps/web/node_modules ./apps/web/node_modules
+# On top of deps: copying its node_modules into a fresh stage only cost time.
+FROM deps AS builder
 COPY . .
 # VITE_* vars are inlined into the client bundle at build time, so the
 # backend's public URL / R2 public base must be known here, not at run time.
@@ -41,6 +37,16 @@ ENV VITE_GRAPHQL_ENDPOINT=$VITE_GRAPHQL_ENDPOINT
 ENV VITE_R2_PUBLIC_URL=$VITE_R2_PUBLIC_URL
 ENV VITE_OUTLET_ROLE_ID=$VITE_OUTLET_ROLE_ID
 ENV VITE_AGENCY_ROLE_ID=$VITE_AGENCY_ROLE_ID
+# The PR app as a web page, served at /pr-app/ for the admin's "View as" and for
+# nothing else: this build has no sign-in screen (apps/mobile/src/lib/view-only-build.ts).
+# BEFORE the website's own build, which is what picks `public/` up.
+RUN cd apps/mobile \
+ && EXPO_PUBLIC_VIEW_ONLY=1 \
+    EXPO_PUBLIC_WEB_BASE_PATH=/pr-app \
+    EXPO_PUBLIC_API_URL="$VITE_API_URL" \
+    EXPO_PUBLIC_R2_PUBLIC_URL="$VITE_R2_PUBLIC_URL" \
+    CI=1 EXPO_NO_TELEMETRY=1 EXPO_OFFLINE=1 \
+    ../../node_modules/.bin/expo export --platform web --output-dir ../web/public/pr-app
 RUN pnpm --filter innocenz-admin run build
 RUN pnpm --filter innocenz-admin deploy --prod --legacy --config.allow-unused-patches=true /deploy
 

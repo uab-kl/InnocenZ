@@ -70,6 +70,8 @@ interface AgenciesTableProps {
 	/** The off switch — `inactive`, refused at login until Activate. */
 	onDeactivate: (id: string) => void;
 	onSelect: (agency: Agency) => void;
+	/** Open its owner's screen. Absent = this admin may not look as others. */
+	onViewAsOwner?: (agency: Agency) => void;
 	actionId: string | null;
 }
 
@@ -91,6 +93,7 @@ export function AgenciesTable({
 	onApprove,
 	onDeactivate,
 	onSelect,
+	onViewAsOwner,
 	actionId,
 }: AgenciesTableProps) {
 	const { t } = usePortalLocale();
@@ -310,6 +313,13 @@ export function AgenciesTable({
 															>
 																{t.adminOrg.viewAgencyDetails}
 															</DropdownMenuItem>
+															{onViewAsOwner && agency.status === "active" && (
+																<DropdownMenuItem
+																	onSelect={() => onViewAsOwner(agency)}
+																>
+																	{t.admin.viewAsOwner}
+																</DropdownMenuItem>
+															)}
 															{agency.status === "pending_review" && (
 																<DropdownMenuItem
 																	disabled={busy}

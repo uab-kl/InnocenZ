@@ -10,6 +10,13 @@ export type AppTranslations = {
     chinese: string;
     chineseTraditional: string;
   };
+  /** Only the look-only web build shows these (lib/view-only-build.ts). */
+  viewAs: {
+    lookingAs: string;
+    lookOnly: string;
+    endedTitle: string;
+    endedBody: string;
+  };
   common: {
     back: string;
     cancel: string;
@@ -1798,6 +1805,13 @@ export const translations: Record<AppLocale, AppTranslations> = {
       chinese: '简体中文',
       chineseTraditional: '繁體中文',
     },
+    viewAs: {
+      lookingAs: 'Looking as',
+      lookOnly: 'Look only: nothing can be changed',
+      endedTitle: 'This view has ended',
+      endedBody:
+        'Close this tab. To look again, press View as in the admin website.',
+    },
     common: {
       back: 'Back',
       cancel: 'Cancel',
@@ -1807,7 +1821,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       loading: 'Loading…',
       loadingSession: 'Getting things ready…',
       retry: 'Retry',
-      sessionOffline: 'Can’t reach InnocenZ right now. You’re still signed in — check your connection and retry.',
+      sessionOffline:
+        'Can’t reach InnocenZ right now. You’re still signed in — check your connection and retry.',
       yes: 'Yes',
       no: 'No',
       outlet: 'Outlet',
@@ -1816,7 +1831,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       newBadge: 'New',
       brandLogo: 'InnocenZ logo',
       discardTitle: 'Leave without finishing?',
-      discardBody: 'What you entered will be lost, and you will need a new code to start again.',
+      discardBody:
+        'What you entered will be lost, and you will need a new code to start again.',
       keepGoing: 'Keep going',
       leave: 'Leave',
     },
@@ -1844,7 +1860,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       signInFailed: 'Sign in failed — please try again.',
       wrongEmailOrPassword: 'Wrong email or password',
       wrongPhoneOrPassword: 'Wrong phone number or password',
-      accountNotFoundEmail: 'Account not found — please sign up as an Outlet or PR Agency',
+      accountNotFoundEmail:
+        'Account not found — please sign up as an Outlet or PR Agency',
       accountNotFoundPhone: 'Account not found — please sign up first',
       wrongPassword: 'Wrong password',
       accountInactive: 'This account is inactive.',
@@ -1877,8 +1894,10 @@ export const translations: Record<AppLocale, AppTranslations> = {
       doneTitle: 'Password updated',
       doneBody: 'You can sign in with your new password.',
       backToSignIn: 'Back to sign in',
-      codeSentInfo: 'If that account exists, we sent a code by WhatsApp, SMS and email.',
-      passwordHint: 'Choose a new password for your account — at least 6 characters.',
+      codeSentInfo:
+        'If that account exists, we sent a code by WhatsApp, SMS and email.',
+      passwordHint:
+        'Choose a new password for your account — at least 6 characters.',
       resetFailed: 'Could not reset password',
     },
     topbar: {
@@ -1888,9 +1907,11 @@ export const translations: Record<AppLocale, AppTranslations> = {
       markAllRead: 'Mark all read',
       noNotifications: 'No notifications yet',
       pvReadyTitle: 'Payment Voucher ready',
-      pvReadyBody: '{ref} · {net} net — Finance Head pre-signed. Review & sign.',
+      pvReadyBody:
+        '{ref} · {net} net — Finance Head pre-signed. Review & sign.',
       close: 'Close',
-      notificationsHint: 'Assignments, swaps, PVs, and SOS receipts — tap to open the screen.',
+      notificationsHint:
+        'Assignments, swaps, PVs, and SOS receipts — tap to open the screen.',
     },
     profile: {
       title: 'Profile',
@@ -1907,9 +1928,11 @@ export const translations: Record<AppLocale, AppTranslations> = {
       bankSearchPlaceholder: 'Search your bank',
       bankHint:
         'Your agency transfers your weekly voucher to this account. Clear both boxes to remove them.',
-      noBankDetails: 'Not set — your agency cannot transfer your pay without this.',
+      noBankDetails:
+        'Not set — your agency cannot transfer your pay without this.',
       idPhotosTitle: 'ID photos',
-      idPhotosHint: 'Your agency needs a photo of your ID, and this side is missing. Take it here.',
+      idPhotosHint:
+        'Your agency needs a photo of your ID, and this side is missing. Take it here.',
       idPhotoFront: 'Front',
       idPhotoBack: 'Back',
       idPhotoPassport: 'Photo page',
@@ -1929,7 +1952,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       saveComcard: 'Save comcard',
       updateComcard: 'Update saved comcard',
       savingComcard: 'Saving…',
-      noComcard: 'No comcard yet — add photos to your gallery below to build one.',
+      noComcard:
+        'No comcard yet — add photos to your gallery below to build one.',
       savedToProfile: 'Saved to profile',
       comcardUnavailable: 'Saved — not loading here',
       comcardUnavailableHint:
@@ -1946,10 +1970,13 @@ export const translations: Record<AppLocale, AppTranslations> = {
       awaitingApproval: 'Awaiting approval · {names}',
       departureWaiting: 'Departure waiting for {names} to approve',
       icNumber: 'IC {ic}',
-      agencyLockedJoin: 'Waiting for {names} to approve — you cannot change agencies until they approve or reject.',
-      agencyLockedLeave: 'Departure waiting for {names} to approve — you cannot change agencies until it is decided.',
+      agencyLockedJoin:
+        'Waiting for {names} to approve — you cannot change agencies until they approve or reject.',
+      agencyLockedLeave:
+        'Departure waiting for {names} to approve — you cannot change agencies until it is decided.',
       agencyDeparturePending: '{name} · departure pending',
-      leaveConfirm: 'Leave {name}? Pay and shifts must be settled, and they must approve.',
+      leaveConfirm:
+        'Leave {name}? Pay and shifts must be settled, and they must approve.',
       requestToLeave: 'Request to leave',
       keep: 'Keep',
       departureRequested: 'Departure requested — waiting for {name} to approve',
@@ -1965,14 +1992,16 @@ export const translations: Record<AppLocale, AppTranslations> = {
       profileSaved: 'Profile saved',
       saveFailed: 'Could not save profile',
       comcardUpdated: 'Comcard updated',
-      galleryUnavailable: 'Could not open the gallery — rebuild the dev app (expo run:android).',
+      galleryUnavailable:
+        'Could not open the gallery — rebuild the dev app (expo run:android).',
       imageTooLarge: 'Image must be under 5 MB',
       avatarUpdated: 'Profile photo updated',
       avatarUploadFailed: 'Could not upload photo',
       portfolioUploadFailed: 'Could not upload portfolio photo',
       someImagesSkipped: 'Some images were over 5 MB and were skipped',
       removePhotoTitle: 'Remove photo?',
-      removePhotoBody: 'Remove portfolio photo {label}? This deletes it from your profile.',
+      removePhotoBody:
+        'Remove portfolio photo {label}? This deletes it from your profile.',
       portfolioRemoveFailed: 'Could not remove portfolio photo',
       savingArrangement: 'Saving arrangement…',
       rearrangeFailed: 'Could not rearrange portfolio',
@@ -1990,9 +2019,11 @@ export const translations: Record<AppLocale, AppTranslations> = {
       tierServant: 'SERVANT',
       tierCommissionOnly: 'COMMISSION ONLY',
       slotTapToSwap: 'Tap another slot to swap · tap again to cancel',
-      slotDragHint: 'Hold to drag · drag to top/bottom edge to scroll · drop to swap',
+      slotDragHint:
+        'Hold to drag · drag to top/bottom edge to scroll · drop to swap',
       viewerReturn: 'Return',
-      viewerHint: 'Pinch or double-tap to zoom · drag to move · close with ✕ Return',
+      viewerHint:
+        'Pinch or double-tap to zoom · drag to move · close with ✕ Return',
       signHere: 'Sign here with your finger',
       clearSignature: 'Clear',
       comcardAge: 'Age {n}',
@@ -2050,7 +2081,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       sentVia: 'by {channels} to {to}',
       sentPartJoin: ' and ',
       sentSummary: 'Code sent {parts}',
-      sentLoggedOnly: 'Test mode: the code was written to the server log, not delivered.',
+      sentLoggedOnly:
+        'Test mode: the code was written to the server log, not delivered.',
       sentNowhere: 'The code could not be delivered. Try Resend in a moment.',
       updatePasswordFailed: 'Could not update password',
       sendCodeFailed: 'Could not send code',
@@ -2098,7 +2130,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       forgotCheckOut: 'Forgot to check out?',
       where: 'WHERE',
       shiftEnded: 'SHIFT ENDED',
-      payStopsAt: 'Your pay stops at {time} whenever you tap out — check out now to close the shift.',
+      payStopsAt:
+        'Your pay stops at {time} whenever you tap out — check out now to close the shift.',
       voucher: 'VOUCHER',
       netPay: 'NET PAY',
       date: 'Date',
@@ -2127,7 +2160,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       booked: 'Booked',
       noShift: 'No shift',
       attendanceFailed: 'Attendance failed',
-      viewingEarlier: 'Viewing an earlier shift · tap to go to your current shift',
+      viewingEarlier:
+        'Viewing an earlier shift · tap to go to your current shift',
       loadingShift: 'Loading your shift…',
       idleEmpty: 'Your agency will assign your shift — check in when assigned.',
       eventFallback: 'Shift',
@@ -2135,29 +2169,40 @@ export const translations: Record<AppLocale, AppTranslations> = {
       locating: 'Locating…',
       metresFrom: '{m} m from {name}',
       metresAway: '{m} m away — move closer',
-      gpsNote: 'Check-in is only allowed within {m}m of {name}. Your phone shares its location for this stamp only.',
-      gpsNoteBypass: 'Check-in is only allowed within {m}m of {name} — GPS temporarily bypassed for demo.',
+      gpsNote:
+        'Check-in is only allowed within {m}m of {name}. Your phone shares its location for this stamp only.',
+      gpsNoteBypass:
+        'Check-in is only allowed within {m}m of {name} — GPS temporarily bypassed for demo.',
       duration: 'Duration {d}',
-      otEstimate: 'Overtime {h}h (about {amount}) — our estimate from your stamps · not sent to the agency, not in your payout. Raise it with them if it should be paid.',
+      otEstimate:
+        'Overtime {h}h (about {amount}) — our estimate from your stamps · not sent to the agency, not in your payout. Raise it with them if it should be paid.',
       cancelWarning: 'Agency-assigned shift — cancellation may affect wages.',
       reasonPlaceholder: 'Why are you cancelling?',
-      locationExplainer: 'InnocenZ uses your location for one thing only — proving you are at the venue when you check in.',
+      locationExplainer:
+        'InnocenZ uses your location for one thing only — proving you are at the venue when you check in.',
       locCheckRadius: 'Check-in unlocks within 50 m of the venue',
       locCheckStamp: 'One location stamp per check-in and check-out',
       locCheckNoTracking: 'No background tracking — ever',
       holding: 'Holding {p}%',
-      missingPhotoOne: '{n} logged action has no picture — tap the red camera on that row to scan again, or remove the row, before you can check out.',
-      missingPhotoMany: '{n} logged actions have no picture — tap the red camera on that row to scan again, or remove the row, before you can check out.',
-      nothingLogged: 'Nothing logged yet. Scan a receipt or self-log at least one drink or tip — with its picture — before you check out. Once the shift closes, that commission cannot be claimed.',
+      missingPhotoOne:
+        '{n} logged action has no picture — tap the red camera on that row to scan again, or remove the row, before you can check out.',
+      missingPhotoMany:
+        '{n} logged actions have no picture — tap the red camera on that row to scan again, or remove the row, before you can check out.',
+      nothingLogged:
+        'Nothing logged yet. Scan a receipt or self-log at least one drink or tip — with its picture — before you check out. Once the shift closes, that commission cannot be claimed.',
       emptyShiftTitle: 'Check out with nothing logged?',
       emptyShiftWarning:
         'You have not logged a single drink or tip for this shift. Checking out closes it, and commission for tonight cannot be added afterwards. Only do this if there really was nothing to log.',
       emptyShiftConfirm: 'Yes, check out anyway',
       locPermissionOff: 'Location permission is off — allow it to check in.',
-      gpsReadFailed: 'Could not read GPS — check location permission and try again.',
-      locationDenied: 'InnocenZ needs location access to check you in at the venue. Turn it on in Settings > InnocenZ > Location, then try again.',
-      locationDisabled: 'Location services are off on this phone. Turn on GPS / Location, then try again.',
-      locationTimeout: 'Could not get a GPS fix. Step outside or near a window and try again.',
+      gpsReadFailed:
+        'Could not read GPS — check location permission and try again.',
+      locationDenied:
+        'InnocenZ needs location access to check you in at the venue. Turn it on in Settings > InnocenZ > Location, then try again.',
+      locationDisabled:
+        'Location services are off on this phone. Turn on GPS / Location, then try again.',
+      locationTimeout:
+        'Could not get a GPS fix. Step outside or near a window and try again.',
       locationUnknown: 'Could not read your location.',
     },
     payment: {
@@ -2194,16 +2239,20 @@ export const translations: Record<AppLocale, AppTranslations> = {
       statusSent: 'SENT',
       disputeOpen: 'Dispute open · agency reviewing',
       disputeOpenNamed: '{agency} · dispute open · agency reviewing',
-      disputeBannerHint: 'Tap any amount to see its receipts, then withdraw this dispute.',
-      tapHint: 'Tap any amount to see the order number, shift and items behind it — dispute it from there · tap a {red} amount to withdraw a mistaken dispute.',
+      disputeBannerHint:
+        'Tap any amount to see its receipts, then withdraw this dispute.',
+      tapHint:
+        'Tap any amount to see the order number, shift and items behind it — dispute it from there · tap a {red} amount to withdraw a mistaken dispute.',
       redWord: 'red',
       pvIssuedSunday: 'PV issued every Sunday · Total',
       pvOnDay: 'PV on {day}',
       totalLower: 'total',
       couldNotLoadLastWeek:
         'Could not load last week — check your connection and pull to refresh.',
-      noLastWeekPv: 'No PV for last week yet — this week’s PV is issued next Sunday.',
-      checkOutToSeal: 'Check out from Attendance to seal today’s wages and commissions here for this week’s PV.',
+      noLastWeekPv:
+        'No PV for last week yet — this week’s PV is issued next Sunday.',
+      checkOutToSeal:
+        'Check out from Attendance to seal today’s wages and commissions here for this week’s PV.',
       reviewSign: 'Review & sign · {amount}',
       reviewSignNamed: 'Review & sign · {agency} · {amount}',
       whatYouDisputed: 'What you disputed',
@@ -2216,13 +2265,15 @@ export const translations: Record<AppLocale, AppTranslations> = {
       claimWithdrawn: 'WITHDRAWN',
       voucherSaid: 'Voucher said {amount}',
       raisedAt: 'Raised {when}',
-      filedWholeDay: 'Filed against the whole day — it covered both shifts below.',
+      filedWholeDay:
+        'Filed against the whole day — it covered both shifts below.',
       shiftFallback: 'Shift',
       shiftTimeUnknown: 'shift time unknown',
       inOutWindow: 'In {inAt} · Out {outAt} · {window}',
       noOrderNo: 'No order no',
       wholeReceipt: 'The whole receipt',
-      noReceiptBehind: 'No receipt behind this — it is calculated from your check-in and check-out times.',
+      noReceiptBehind:
+        'No receipt behind this — it is calculated from your check-in and check-out times.',
       agencyAnswer: 'Agency: {note}',
       cancelThisDispute: 'Cancel this dispute',
       cancelling: 'Cancelling…',
@@ -2232,7 +2283,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       minutes: '{m}m',
       withOvertime: '{base} · +{m}m OT',
       otOnDay: '{mins} on {day}',
-      otPending: '{parts} — overtime recorded at check-out, waiting on your agency. It is not in the figures above.',
+      otPending:
+        '{parts} — overtime recorded at check-out, waiting on your agency. It is not in the figures above.',
       withdrawDisputeTitle: 'Withdraw dispute?',
       disputeThisAmount: 'Dispute this amount',
       whichOneWrong: 'Which one is wrong?',
@@ -2258,33 +2310,43 @@ export const translations: Record<AppLocale, AppTranslations> = {
       optional: 'optional',
       imagesAttachedOne: '{n} image attached as proof',
       imagesAttachedMany: '{n} images attached as proof',
-      proofOptional: 'Proof images are optional — attach a receipt photo if you have one.',
+      proofOptional:
+        'Proof images are optional — attach a receipt photo if you have one.',
       submitting: 'Submitting…',
       submitDispute: 'Submit dispute',
-      withdrawSub: 'Flagged this amount by mistake? Withdraw and it returns to verified.',
+      withdrawSub:
+        'Flagged this amount by mistake? Withdraw and it returns to verified.',
       proofCleared: '{n} proof image(s) will be cleared.',
       withdrawing: 'Withdrawing…',
       withdrawDispute: 'Withdraw dispute',
       notDisputedHereTitle: 'Not disputed here',
-      notDisputedHereBody: '{row} is calculated from your check-in and check-out times, not from a receipt. If it looks wrong, ask your agency to correct the shift record for {day}.',
+      notDisputedHereBody:
+        '{row} is calculated from your check-in and check-out times, not from a receipt. If it looks wrong, ask your agency to correct the shift record for {day}.',
       notReviewedTitle: 'Not reviewed yet',
-      notReviewedBody: 'Your agency is still checking the receipt behind {row} on {day}. Once they approve it you can dispute the amount here.',
+      notReviewedBody:
+        'Your agency is still checking the receipt behind {row} on {day}. Once they approve it you can dispute the amount here.',
       openDayFirstTitle: 'Open the day first',
-      openDayFirstBody: 'That day has money from more than one agency, so this claim cannot be matched to a voucher from here. Open the day, pick the shift, and withdraw it there.',
+      openDayFirstBody:
+        'That day has money from more than one agency, so this claim cannot be matched to a voucher from here. Open the day, pick the shift, and withdraw it there.',
       couldNotCancel: 'Could not cancel',
       tryAgain: 'Please try again.',
       cancelConfirmTitle: 'Cancel this dispute?',
-      cancelConfirmBody: 'Your agency will stop reviewing it. You can raise it again later if you still disagree.',
+      cancelConfirmBody:
+        'Your agency will stop reviewing it. You can raise it again later if you still disagree.',
       keepIt: 'Keep it',
       cancelDispute: 'Cancel dispute',
       pickShiftFirstTitle: 'Pick the shift first',
-      pickShiftFirstBody: 'That day has money from more than one agency. Open the day, choose the shift you want to dispute, then try again.',
+      pickShiftFirstBody:
+        'That day has money from more than one agency. Open the day, choose the shift you want to dispute, then try again.',
       noVoucherTitle: 'No voucher to dispute yet',
-      noVoucherLast: 'Last week’s payment voucher hasn’t been issued yet — there’s nothing to dispute.',
-      noVoucherThis: 'This week’s voucher hasn’t been opened yet — log a shift first, then you can dispute an amount on it.',
+      noVoucherLast:
+        'Last week’s payment voucher hasn’t been issued yet — there’s nothing to dispute.',
+      noVoucherThis:
+        'This week’s voucher hasn’t been opened yet — log a shift first, then you can dispute an amount on it.',
       disputeFailed: 'Dispute failed',
       nVouchersThisWeek: '{n} PAYMENT VOUCHERS THIS WEEK',
-      multiAgencyHint: 'You worked for more than one agency. Each pays and is signed separately.',
+      multiAgencyHint:
+        'You worked for more than one agency. Each pays and is signed separately.',
       notYetNumbered: 'Not yet numbered',
       penaltiesThisWeek: 'PENALTIES THIS WEEK',
       cancelledShift: 'Cancelled shift',
@@ -2332,7 +2394,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       weekTitleCurrent: 'CURRENT WEEK · {range}',
       tabCurrentWeek: 'Current week',
       tabPayrollWeeks: 'Payroll weeks',
-      noPayrollWeeksYet: 'No payroll weeks yet — your first PV appears here once your agency issues it.',
+      noPayrollWeeksYet:
+        'No payroll weeks yet — your first PV appears here once your agency issues it.',
       noPayrollShiftsYet: 'No shifts on your payroll weeks yet.',
       weekTitlePayroll: 'PAYROLL WEEK · {range}',
     },
@@ -2393,7 +2456,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       totals: 'TOTALS',
       totalsHint: 'wage {wage} + comm',
       proofPhotos: 'PROOF PHOTOS · {n}',
-      proofHintEditable: 'Tap to view · ✕ removes the receipt and everything logged from it',
+      proofHintEditable:
+        'Tap to view · ✕ removes the receipt and everything logged from it',
       proofHintLocked: 'Pictures you uploaded for this shift',
       saving: 'Saving…',
       addPhoto: 'Add another photo',
@@ -2411,7 +2475,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       stampPm: '{d} {mon} {y}, {time} pm',
     },
     jobs: {
-      banner: 'Request transportation, makeup, wardrobe, and other services — or raise Leave agency under Service.',
+      banner:
+        'Request transportation, makeup, wardrobe, and other services — or raise Leave agency under Service.',
       orderService: 'Order service',
       filterBookings: 'FILTER BOOKINGS',
       countOf: '{shown} of {total}',
@@ -2428,10 +2493,12 @@ export const translations: Record<AppLocale, AppTranslations> = {
       tapToExpand: 'Tap to expand',
       noOrders: 'No service orders yet',
       iconGuide: 'Icon guide',
-      iconGuideBody: 'What each icon means — same icon, same meaning everywhere. Today · Post Job · Shifts · Check-In · Payment · History · Profile · Notifications · Drinks · Tips · Sign out.',
+      iconGuideBody:
+        'What each icon means — same icon, same meaning everywhere. Today · Post Job · Shifts · Check-In · Payment · History · Profile · Notifications · Drinks · Tips · Sign out.',
       serviceRequestTitle: 'Service request',
       orderServiceTitle: 'Order agency service',
-      sheetSubtitle: 'Request an add-on service — admin will review and confirm.',
+      sheetSubtitle:
+        'Request an add-on service — admin will review and confirm.',
       service: 'Service',
       budget: 'Budget (RM)',
       serviceTime: 'Service time',
@@ -2468,25 +2535,33 @@ export const translations: Record<AppLocale, AppTranslations> = {
       statusDeclined: 'Declined',
       statusPaid: 'Paid',
       offerTransportation: 'Transportation',
-      offerTransportationSummary: 'Shift pickup, late-night return, and outlet transfers',
+      offerTransportationSummary:
+        'Shift pickup, late-night return, and outlet transfers',
       offerDelivery: 'Deliveries',
       offerDeliverySummary: 'Outfits, heels, props, and supplies sent to venue',
       offerWardrobe: 'Wardrobe & styling',
-      offerWardrobeSummary: 'Gown rental, dress code sourcing, and styling coordination',
+      offerWardrobeSummary:
+        'Gown rental, dress code sourcing, and styling coordination',
       offerMakeup: 'Makeup & grooming',
       offerMakeupSummary: 'Professional makeup before VIP or launch events',
       offerVipEscort: 'VIP escort',
-      offerVipEscortSummary: 'Premium table hosting and high-value guest coverage',
+      offerVipEscortSummary:
+        'Premium table hosting and high-value guest coverage',
       offerUniform: 'Uniform & documents',
-      offerUniformSummary: 'Uniform handling, badge printing, and compliance docs',
+      offerUniformSummary:
+        'Uniform handling, badge printing, and compliance docs',
       offerEmergencyCover: 'Emergency cover',
-      offerEmergencyCoverSummary: 'Last-minute replacement PR sourcing and dispatch',
+      offerEmergencyCoverSummary:
+        'Last-minute replacement PR sourcing and dispatch',
       offerTraining: 'Training top-up',
-      offerTrainingSummary: 'Tier upgrades, coaching sessions, and certification fees',
+      offerTrainingSummary:
+        'Tier upgrades, coaching sessions, and certification fees',
       offerOthers: 'Others',
-      offerOthersSummary: 'Name your own service — describe what you need below',
+      offerOthersSummary:
+        'Name your own service — describe what you need below',
       offerLeaveAgency: 'Leave agency',
-      offerLeaveAgencySummary: 'Before 1 year you must raise a support ticket for early leave',
+      offerLeaveAgencySummary:
+        'Before 1 year you must raise a support ticket for early leave',
       dateLine: '{dow} {d} {mon} {y}',
     },
     schedule: {
@@ -2557,10 +2632,12 @@ export const translations: Record<AppLocale, AppTranslations> = {
       tierShortNotice: 'Short notice ({from}–{to}h) — {pct}% of daily wages',
       tierLate: 'Late cancel (<{h}h) — {pct}% of daily wages',
       markUnavailable: 'Mark unavailable',
-      markUnavailableNote: 'Your agency sees this day blocked on their roster and will not put you on a shift. Adding a reason is optional.',
+      markUnavailableNote:
+        'Your agency sees this day blocked on their roster and will not put you on a shift. Adding a reason is optional.',
       reasonOptionalPlaceholder: 'Reason (optional) — e.g. family event',
       blockDayFailed: 'Could not update that day. Try again.',
-      cancelNote: 'Shifts are assigned by your agency — cancelling notifies your agency straight away.',
+      cancelNote:
+        'Shifts are assigned by your agency — cancelling notifies your agency straight away.',
       penaltyFromNextPv: 'Penalty — (−{amount}) from next PV',
       noDeduction: 'No deduction',
       cancelReasonPlaceholder: 'Describe why you cannot work this shift',
@@ -2571,21 +2648,25 @@ export const translations: Record<AppLocale, AppTranslations> = {
       cancelFailed: 'Could not cancel. Try again.',
       notSignedIn: 'Not signed in.',
       mcLeave: 'MC / Leave',
-      mcLeaveNote: 'Unable to work this shift due to MC or personal leave? Send the request to your agency — you stay scheduled until they approve it.',
+      mcLeaveNote:
+        'Unable to work this shift due to MC or personal leave? Send the request to your agency — you stay scheduled until they approve it.',
       noPenaltyWhenApproved: 'No penalty when approved',
-      noPenaltyWhenApprovedBody: 'An approved MC / leave excuses this shift with no deduction. If rejected, the shift stays yours — cancelling instead follows the cancellation rules.',
+      noPenaltyWhenApprovedBody:
+        'An approved MC / leave excuses this shift with no deduction. If rejected, the shift stays yours — cancelling instead follows the cancellation rules.',
       mcPhotoRequired: 'MC / document photo (required)',
       takePhoto: 'Take photo',
       uploadPhoto: 'Upload photo',
       mcPhotoHint: 'Your agency reviews this photo before approving the leave.',
       leaveReasonPlaceholder: 'e.g. MC — fever, clinic visit tomorrow morning',
       leaveReasonMissing: 'Please describe your MC / leave reason.',
-      leavePhotoMissing: 'Please attach a photo of your MC / supporting document.',
+      leavePhotoMissing:
+        'Please attach a photo of your MC / supporting document.',
       submitting: 'Submitting…',
       attachMcToSubmit: 'Attach MC photo to submit',
       submitLeave: 'Submit leave request',
       leaveSubmitFailed: 'Could not submit. Try again.',
-      leaveRejectedNote: 'Leave request rejected — you are still on this shift.',
+      leaveRejectedNote:
+        'Leave request rejected — you are still on this shift.',
       leavePendingNote: 'MC / Leave submitted — awaiting agency review.',
       shiftsThisDay: 'Shifts this day',
       shiftNoLongerOnSchedule:
@@ -2597,8 +2678,10 @@ export const translations: Record<AppLocale, AppTranslations> = {
       outcomeCheckedInOut: 'Checked in and out',
       outcomeCheckedIn: 'Checked in',
       outcomeNotStarted: 'Scheduled — not started',
-      missedNoteOne: 'No check-in was recorded for this shift, and no MC / leave or cancellation is on file. Contact your agency if this is wrong.',
-      missedNoteMany: 'No check-in was recorded for the shift marked above, and no MC / leave or cancellation is on file. Contact your agency if this is wrong.',
+      missedNoteOne:
+        'No check-in was recorded for this shift, and no MC / leave or cancellation is on file. Contact your agency if this is wrong.',
+      missedNoteMany:
+        'No check-in was recorded for the shift marked above, and no MC / leave or cancellation is on file. Contact your agency if this is wrong.',
       dateTopbar: '{dow} {d} {mon}',
       dateDayMonth: '{d} {mon}',
       sealedPendingPv: 'Sealed · pending PV',
@@ -2640,8 +2723,10 @@ export const translations: Record<AppLocale, AppTranslations> = {
       dayShort: '{dow} {d} {mon}',
       dayLong: '{dow} {d} {mon} {y}',
       notLinked: 'Not linked to a shift',
-      noShiftNote: 'This was logged without an open shift, so there is no check-in to show. The receipt below is still the proof.',
-      shiftTimesUnavailable: 'Shift times are unavailable right now. The receipt below is still the proof.',
+      noShiftNote:
+        'This was logged without an open shift, so there is no check-in to show. The receipt below is still the proof.',
+      shiftTimesUnavailable:
+        'Shift times are unavailable right now. The receipt below is still the proof.',
       shiftFallback: 'Shift',
       expandA11y: '{title} — tap to see check-in, receipts and items',
       tapForDetails: 'Tap to see details',
@@ -2662,8 +2747,10 @@ export const translations: Record<AppLocale, AppTranslations> = {
       noticeBefore: '{span} before it started',
       noticeAfter: '{span} AFTER it started',
       hint: 'Everything that added up to this figure. Check the order number against your paper receipt.',
-      mismatch: 'This list adds up to {listed} but the grid shows {grid}. Report this — do not sign it off.',
-      openDisputeWholeDay: 'You have an open dispute covering this WHOLE day — every shift below is part of it.',
+      mismatch:
+        'This list adds up to {listed} but the grid shows {grid}. Report this — do not sign it off.',
+      openDisputeWholeDay:
+        'You have an open dispute covering this WHOLE day — every shift below is part of it.',
       nothingLogged: 'Nothing was logged for this day.',
       tagDisputed: 'DISPUTED',
       tagVerified: 'VERIFIED',
@@ -2769,14 +2856,18 @@ export const translations: Record<AppLocale, AppTranslations> = {
       dayDisputed: 'DISPUTED',
       dayDeducted: 'DEDUCTED',
       verifiedCount: '{n} verified',
-      tapHint: 'Tap a drinks or tips amount to dispute it on the Payment page — a {red} amount already has an open dispute.',
+      tapHint:
+        'Tap a drinks or tips amount to dispute it on the Payment page — a {red} amount already has an open dispute.',
       tapHintRed: 'red',
       disputeOpen: 'Dispute open',
-      disputeBannerBody: 'Your agency is reviewing the flagged amounts — see Payment for the details.',
+      disputeBannerBody:
+        'Your agency is reviewing the flagged amounts — see Payment for the details.',
       pendingYourReview: 'Pending your review',
       waitingForAgency: 'Waiting for your agency',
-      reviewThenSign: 'Review each day, then sign to confirm this week’s earnings.',
-      notIssuedYet: 'Your agency has not issued this voucher yet — you can review it, but there is nothing to sign until they send it.',
+      reviewThenSign:
+        'Review each day, then sign to confirm this week’s earnings.',
+      notIssuedYet:
+        'Your agency has not issued this voucher yet — you can review it, but there is nothing to sign until they send it.',
       awaitingSignature: 'Awaiting signature',
       signed: 'Signed',
       netPayable: 'Net payable',
@@ -2804,7 +2895,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       signVoucher: 'Sign payment voucher',
       paidInBank: 'PAID · {amount} in your bank',
       viewInHistory: 'View in History · Payment history',
-      signSheetHint: 'Draw your signature with your finger — it is stored on the voucher and printed on the PDF.',
+      signSheetHint:
+        'Draw your signature with your finger — it is stored on the voucher and printed on the PDF.',
       signingAs: 'Signing as',
       thisAccount: 'this account',
       signatureField: 'Signature',
@@ -2812,15 +2904,18 @@ export const translations: Record<AppLocale, AppTranslations> = {
       drawSignatureTitle: 'Draw your signature',
       drawSignatureBody: 'Sign in the pad with your finger before confirming.',
       noVoucherTitle: 'No voucher to sign yet',
-      noVoucherBody: 'This voucher is not on the server — go back, refresh Payment, and try again.',
+      noVoucherBody:
+        'This voucher is not on the server — go back, refresh Payment, and try again.',
       notFoundTitle: 'Voucher not found',
       notFoundBody:
         'This payment voucher is not in your payment history or last week’s pay — it may have been replaced or removed. No other voucher is shown in its place.',
       loadingVoucher: 'Loading voucher…',
       loadFailedTitle: 'Could not load this voucher',
-      loadFailedBody: 'Your vouchers could not be loaded, so this one cannot be shown yet. Check your connection and try again.',
+      loadFailedBody:
+        'Your vouchers could not be loaded, so this one cannot be shown yet. Check your connection and try again.',
       notSignedTitle: 'Not signed',
-      notSignedBody: '{reason}\n\nNothing was saved — try again when you have signal.',
+      notSignedBody:
+        '{reason}\n\nNothing was saved — try again when you have signal.',
       couldNotReachAgency: 'Could not reach the agency.',
       signaturesHeading: 'SIGNATURES',
       signerAgency: 'Agency',
@@ -2832,7 +2927,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       roleFinance: 'Finance Head',
       roleDirector: 'Director',
       roleGuarantor: 'Guarantor',
-      tapHintInspect: 'Tap an amount to see the receipts, shift and items behind it.',
+      tapHintInspect:
+        'Tap an amount to see the receipts, shift and items behind it.',
     },
     scan: {
       titleEdit: 'Edit self-log',
@@ -2845,7 +2941,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       itemNounDrink: 'drink',
       itemNounDrinkPlural: 'drinks',
       subEdit: 'Edit — agency re-verifies.',
-      subScanWindow: "Scans between Time-In and Time-Out go to this shift's PV.",
+      subScanWindow:
+        "Scans between Time-In and Time-Out go to this shift's PV.",
       gateTitle: 'Check in first',
       gateBody: 'Check in on Attendance before scanning receipts.',
       goToCheckIn: 'Go to Check-In',
@@ -2863,27 +2960,32 @@ export const translations: Record<AppLocale, AppTranslations> = {
       ocrDetectedAsRead: 'OCR detected · as read from the receipt',
       eachPrice: '{price} each',
       wasHappyHour: '(was {price} · HH −{pct}%)',
-      detectedSummary: '{items} {noun} · {units} unit(s) · {total} · Est. commission {commission}',
+      detectedSummary:
+        '{items} {noun} · {units} unit(s) · {total} · Est. commission {commission}',
       setQuantityAtLeastOne: 'Set a quantity for at least one item.',
       saving: 'Saving…',
       confirmAndLog: 'Confirm & log receipt',
       scanNow: 'Scan receipt now',
       manualPill: 'Manual self-log',
       keyInAmount: 'Key in the amount · agency verifies.',
-      ocrMatchesCatalog: "OCR reads the receipt & matches this outlet's {n} {noun}",
-      dateIgnored: 'ignored “{raw}” → {parsed} · {days} days from this shift ({shift})',
+      ocrMatchesCatalog:
+        "OCR reads the receipt & matches this outlet's {n} {noun}",
+      dateIgnored:
+        'ignored “{raw}” → {parsed} · {days} days from this shift ({shift})',
       ocrLinesOne: '{n} line',
       ocrLinesMany: '{n} lines',
       showOcrText: 'Show what OCR read ({lines})',
       hideOcrText: 'Hide what OCR read ({lines})',
-      ocrRawHint: 'An item is only found when its name is on one of these lines. If a name is missing or misspelt here, the paper or the photo is the problem — scan again, flatter and closer.',
+      ocrRawHint:
+        'An item is only found when its name is on one of these lines. If a name is missing or misspelt here, the paper or the photo is the problem — scan again, flatter and closer.',
       notFoundOnScan: 'NOT FOUND ON THE SCAN · ADD IF IT IS ON THE PAPER',
       eachPriceNotRead: '{price} each · OCR did not read this one',
       eventPricesTitle: '{event} prices',
       eventPricesNote:
         'Tonight’s own price list — what you log tonight is priced from these.',
       addItem: '+ Add',
-      onlyAddWhatShows: 'Only add what the receipt actually shows — the agency checks these against your photo.',
+      onlyAddWhatShows:
+        'Only add what the receipt actually shows — the agency checks these against your photo.',
       pointOcrLists: 'Point at the receipt — OCR lists the {noun} it reads',
       scanAgainCatch: 'Scan again to catch a {noun} OCR missed',
       scanItems: 'Scan {noun}',
@@ -2896,8 +2998,10 @@ export const translations: Record<AppLocale, AppTranslations> = {
       drinkAmountRm: 'Drink amount (RM)',
       proofRetakeTitle: 'Proof photo · retake to replace',
       proofRequiredTitle: 'Proof photo · required',
-      proofRetakeHint: 'Snap again — the new picture replaces the one saved with this log.',
-      proofRequiredHint: 'Snap the receipt as proof — agency verifies against it.',
+      proofRetakeHint:
+        'Snap again — the new picture replaces the one saved with this log.',
+      proofRequiredHint:
+        'Snap the receipt as proof — agency verifies against it.',
       retakeAgain: 'Retake again',
       retakePhoto: 'Retake photo',
       addAnotherPhoto: 'Add another photo',
@@ -2905,7 +3009,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       snapToEnableSubmit: '⚠ Snap a photo to enable Submit.',
       noteOptional: 'Note for agency (optional)',
       noteRequired: 'Note for agency (required)',
-      notePlaceholder: 'Unclear quantity / price / date on the receipt? Explain — or confirm all match.',
+      notePlaceholder:
+        'Unclear quantity / price / date on the receipt? Explain — or confirm all match.',
       updateSelfLog: 'Update self-log',
       submitScanFirst: 'Submit self-log · scan {noun}',
       writeNoteToSubmit: 'Write the agency note to submit',
@@ -2913,7 +3018,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       snapProofToSubmit: 'Snap proof to submit',
       submitSelfLog: 'Submit self-log',
       receiptLogged: 'Receipt logged',
-      addedToStatus: 'Added to Check-In STATUS · pending until agency verifies.',
+      addedToStatus:
+        'Added to Check-In STATUS · pending until agency verifies.',
       belongsToPv: 'Belongs to PV:',
       receiptRef: 'Receipt {no}',
       orderRef: 'Order {no}',
@@ -2922,15 +3028,20 @@ export const translations: Record<AppLocale, AppTranslations> = {
       wrongScanPrefix: 'Wrong scan? Check-In →',
       wrongScanSuffix: '· pending self-logs can be edited or deleted.',
       backToAttendance: 'Back to attendance',
-      ocrUnavailable: 'On-phone OCR needs the dev app build. Photo kept as proof — self-log the items instead.',
-      dateDroppedNote: 'It did read “{raw}” ({parsed}), but that is {days} days from this shift on {shift} — too far to be this receipt’s date, so it was dropped rather than logged against the wrong week.',
-      noneMatchedWithList: 'OCR read the photo but found none of {outlet}’s {noun} — it looks for: {wanted}. Scan a receipt printing one of those, or self-log below (photo kept as proof).',
-      noneMatched: 'OCR read the photo but found none of {outlet}’s {noun}. Scan a receipt printing one of them, or self-log below (photo kept as proof).',
+      ocrUnavailable:
+        'On-phone OCR needs the dev app build. Photo kept as proof — self-log the items instead.',
+      dateDroppedNote:
+        'It did read “{raw}” ({parsed}), but that is {days} days from this shift on {shift} — too far to be this receipt’s date, so it was dropped rather than logged against the wrong week.',
+      noneMatchedWithList:
+        'OCR read the photo but found none of {outlet}’s {noun} — it looks for: {wanted}. Scan a receipt printing one of those, or self-log below (photo kept as proof).',
+      noneMatched:
+        'OCR read the photo but found none of {outlet}’s {noun}. Scan a receipt printing one of them, or self-log below (photo kept as proof).',
       fieldOrderNo: 'order number',
       fieldDate: 'date',
       fieldTime: 'time',
       andJoin: ' and ',
-      couldNotReadFields: 'OCR couldn’t read the receipt’s {fields} yet — get closer to that part of the paper (flat, no glare) and scan again. Fields already read are kept.',
+      couldNotReadFields:
+        'OCR couldn’t read the receipt’s {fields} yet — get closer to that part of the paper (flat, no glare) and scan again. Fields already read are kept.',
       couldNotSave: 'Could not save. Try again.',
       setQuantityFirst: 'Set a {noun} quantity first.',
       snapProofFirst: 'Snap a proof photo before you submit.',
@@ -2938,13 +3049,15 @@ export const translations: Record<AppLocale, AppTranslations> = {
       setAmountFirst: 'Set an amount first.',
     },
     errors: {
-      backendUnreachable: 'Cannot reach the InnocenZ backend at {base}. Is it running?',
+      backendUnreachable:
+        'Cannot reach the InnocenZ backend at {base}. Is it running?',
       requestFailed: 'Request failed ({status})',
       uploadFailed: 'Upload failed ({status})',
       pdfExportFailed: 'PDF export failed ({status})',
       excelExportFailed: 'Excel export failed ({status})',
       photoTooLarge: 'That photo is too large — pick one under 5 MB',
-      uploadUnreachable: 'Upload failed — could not finish talking to {base} ({detail}). Check Wi‑Fi / that the backend is running.',
+      uploadUnreachable:
+        'Upload failed — could not finish talking to {base} ({detail}). Check Wi‑Fi / that the backend is running.',
       networkError: 'network error',
       notSignedIn: 'Not signed in',
       invalidCode: 'Invalid code',
@@ -2960,15 +3073,18 @@ export const translations: Record<AppLocale, AppTranslations> = {
         "We couldn't complete sign-up — if you already have an account, sign in or reset your password",
       signupPhoneHasAccount:
         'That phone number already has an account — sign in, or reset your password',
-      phoneVerificationExpired: 'Phone verification is missing or expired — verify again',
-      noContactChannel: 'Your account has no phone or email we can send a code to',
+      phoneVerificationExpired:
+        'Phone verification is missing or expired — verify again',
+      noContactChannel:
+        'Your account has no phone or email we can send a code to',
       addContactBeforePasswordChange:
         'Add a phone number or an email to your account before changing your password',
       currentPasswordIncorrect: 'Current password is incorrect',
       passwordMustDiffer: 'New password must be different',
       changeEmailInSecurity: 'Change your email from Security settings',
       changePhoneInSecurity: 'Change your phone from Security settings',
-      setPasswordFirst: 'Set a password before you change your sign-in email or phone',
+      setPasswordFirst:
+        'Set a password before you change your sign-in email or phone',
       useForgotPassword: 'Use Forgot password on the sign-in page',
       tooManyRequests: 'Too many attempts. Please wait and try again later.',
       lockedOut: 'Too many failed attempts. Try again in {m} minutes.',
@@ -2994,22 +3110,29 @@ export const translations: Record<AppLocale, AppTranslations> = {
       shiftCancelledTitle: 'A shift was cancelled',
       shiftCancelledBody: 'You are no longer booked for the shift on {date}.',
       shiftWithdrawnTitle: 'A shift was withdrawn',
-      shiftWithdrawnBody: '{venue} withdrew the shift on {date}. You are no longer booked for it.',
-      shiftWithdrawnBodyNoVenue: 'The venue withdrew the shift on {date}. You are no longer booked for it.',
+      shiftWithdrawnBody:
+        '{venue} withdrew the shift on {date}. You are no longer booked for it.',
+      shiftWithdrawnBodyNoVenue:
+        'The venue withdrew the shift on {date}. You are no longer booked for it.',
       leaveApprovedTitle: 'MC / leave approved',
-      leaveApprovedBody: 'Your agency approved the request — you are excused from this shift with no penalty.',
+      leaveApprovedBody:
+        'Your agency approved the request — you are excused from this shift with no penalty.',
       leaveRejectedTitle: 'MC / leave rejected',
-      leaveRejectedBody: 'Your agency rejected the request — you are still on this shift.',
+      leaveRejectedBody:
+        'Your agency rejected the request — you are still on this shift.',
       overtimeApprovedTitle: 'Overtime approved',
-      overtimeApprovedBody: 'Your {minutes} min of overtime on {date} was approved — {amount} is on that week’s payment voucher.',
+      overtimeApprovedBody:
+        'Your {minutes} min of overtime on {date} was approved — {amount} is on that week’s payment voucher.',
       overtimeRejectedTitle: 'Overtime not approved',
-      overtimeRejectedBody: 'Your {minutes} min of overtime on {date} was not approved. Ask your agency if you think this is wrong.',
+      overtimeRejectedBody:
+        'Your {minutes} min of overtime on {date} was not approved. Ask your agency if you think this is wrong.',
       disputeAcceptedTitle: 'Your dispute was accepted',
       disputeRejectedTitle: 'Your dispute was rejected',
       disputeBody: '{component} on {date}',
       disputeBodyWithNote: '{component} on {date} — {note}',
       pvIssuedTitle: 'Your payment voucher is ready',
-      pvIssuedBody: 'Week {start} to {end}. Check the amounts and raise a dispute if anything is wrong.',
+      pvIssuedBody:
+        'Week {start} to {end}. Check the amounts and raise a dispute if anything is wrong.',
       pvResentTitle: 'Reminder: your payment voucher is waiting',
       pvPaidTitle: 'You have been paid',
       pvPaidBody: '{voucherNo} — {amount} has been transferred to your bank.',
@@ -3030,6 +3153,13 @@ export const translations: Record<AppLocale, AppTranslations> = {
       chinese: '简体中文',
       chineseTraditional: '繁體中文',
     },
+    viewAs: {
+      lookingAs: '正在查看',
+      lookOnly: '仅可查看，不能更改',
+      endedTitle: '查看已结束',
+      endedBody:
+        '请关闭此标签页。如需再次查看，请在管理网站按「以此人身份查看」。',
+    },
     common: {
       back: '返回',
       cancel: '取消',
@@ -3039,7 +3169,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       loading: '加载中…',
       loadingSession: '正在准备…',
       retry: '重试',
-      sessionOffline: '暂时无法连接 InnocenZ。你仍处于登录状态——请检查网络后重试。',
+      sessionOffline:
+        '暂时无法连接 InnocenZ。你仍处于登录状态——请检查网络后重试。',
       yes: '是',
       no: '否',
       outlet: '门店',
@@ -3087,10 +3218,12 @@ export const translations: Record<AppLocale, AppTranslations> = {
     },
     forgot: {
       title: '重置密码',
-      phoneHint: '请输入账号的手机号码。我们会通过 WhatsApp、短信和电子邮件向账号上的联系方式发送验证码。',
+      phoneHint:
+        '请输入账号的手机号码。我们会通过 WhatsApp、短信和电子邮件向账号上的联系方式发送验证码。',
       byPhone: '手机号',
       byEmail: '电子邮箱',
-      emailHint: '请输入账号的电子邮箱。我们会通过 WhatsApp、短信和电子邮件向账号上的联系方式发送验证码。',
+      emailHint:
+        '请输入账号的电子邮箱。我们会通过 WhatsApp、短信和电子邮件向账号上的联系方式发送验证码。',
       emailLabel: '电子邮箱',
       sendCode: '发送验证码',
       sending: '发送中…',
@@ -3107,7 +3240,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       doneTitle: '密码已更新',
       doneBody: '你可以使用新密码登录。',
       backToSignIn: '返回登录',
-      codeSentInfo: '如果该账号存在，我们已通过 WhatsApp、短信和电子邮件发送验证码。',
+      codeSentInfo:
+        '如果该账号存在，我们已通过 WhatsApp、短信和电子邮件发送验证码。',
       passwordHint: '为你的账号设置新密码，至少 6 位。',
       resetFailed: '无法重置密码',
     },
@@ -3174,8 +3308,10 @@ export const translations: Record<AppLocale, AppTranslations> = {
       awaitingApproval: '等待审批 · {names}',
       departureWaiting: '离开申请等待 {names} 审批',
       icNumber: '身份证 {ic}',
-      agencyLockedJoin: '等待 {names} 审批 — 在他们批准或拒绝前，无法更改经纪公司。',
-      agencyLockedLeave: '离开申请等待 {names} 审批 — 在有结果前，无法更改经纪公司。',
+      agencyLockedJoin:
+        '等待 {names} 审批 — 在他们批准或拒绝前，无法更改经纪公司。',
+      agencyLockedLeave:
+        '离开申请等待 {names} 审批 — 在有结果前，无法更改经纪公司。',
       agencyDeparturePending: '{name} · 离开待审批',
       leaveConfirm: '离开 {name}？薪资与班次必须结清，并需对方批准。',
       requestToLeave: '申请离开',
@@ -3193,7 +3329,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       profileSaved: '资料已保存',
       saveFailed: '无法保存资料',
       comcardUpdated: '名片卡已更新',
-      galleryUnavailable: '无法打开相册 — 请重新构建开发版应用（expo run:android）。',
+      galleryUnavailable:
+        '无法打开相册 — 请重新构建开发版应用（expo run:android）。',
       imageTooLarge: '图片需小于 5 MB',
       avatarUpdated: '头像已更新',
       avatarUploadFailed: '无法上传照片',
@@ -3363,27 +3500,35 @@ export const translations: Record<AppLocale, AppTranslations> = {
       locating: '定位中…',
       metresFrom: '距离 {name} {m} 米',
       metresAway: '距离 {m} 米 — 请再靠近一些',
-      gpsNote: '只有在距离 {name} {m} 米以内才能签到。手机仅为本次出勤记录分享位置。',
-      gpsNoteBypass: '只有在距离 {name} {m} 米以内才能签到 — 演示期间暂时跳过定位。',
+      gpsNote:
+        '只有在距离 {name} {m} 米以内才能签到。手机仅为本次出勤记录分享位置。',
+      gpsNoteBypass:
+        '只有在距离 {name} {m} 米以内才能签到 — 演示期间暂时跳过定位。',
       duration: '时长 {d}',
-      otEstimate: '加班 {h} 小时（约 {amount}）— 这是我们根据你的签到签退时间估算的 · 未发送给经纪公司，也不计入本次收入。如应支付，请与他们沟通。',
+      otEstimate:
+        '加班 {h} 小时（约 {amount}）— 这是我们根据你的签到签退时间估算的 · 未发送给经纪公司，也不计入本次收入。如应支付，请与他们沟通。',
       cancelWarning: '经纪公司指派的班次 — 取消可能影响薪资。',
       reasonPlaceholder: '你为什么要取消？',
-      locationExplainer: 'InnocenZ 仅将你的位置用于一件事 — 证明你签到时确实在门店。',
+      locationExplainer:
+        'InnocenZ 仅将你的位置用于一件事 — 证明你签到时确实在门店。',
       locCheckRadius: '距离门店 50 米内即可签到',
       locCheckStamp: '签到与签退各记录一次位置',
       locCheckNoTracking: '绝不进行后台追踪',
       holding: '按住中 {p}%',
-      missingPhotoOne: '有 {n} 条记录缺少照片 — 请点按该行的红色相机重新拍摄，或删除该行，然后才能签退。',
-      missingPhotoMany: '有 {n} 条记录缺少照片 — 请点按该行的红色相机重新拍摄，或删除该行，然后才能签退。',
-      nothingLogged: '尚未记录任何项目。请在签退前扫描收据，或自行记录至少一笔酒水或小费 — 并附上照片。班次一旦结束，该笔佣金将无法再申报。',
+      missingPhotoOne:
+        '有 {n} 条记录缺少照片 — 请点按该行的红色相机重新拍摄，或删除该行，然后才能签退。',
+      missingPhotoMany:
+        '有 {n} 条记录缺少照片 — 请点按该行的红色相机重新拍摄，或删除该行，然后才能签退。',
+      nothingLogged:
+        '尚未记录任何项目。请在签退前扫描收据，或自行记录至少一笔酒水或小费 — 并附上照片。班次一旦结束，该笔佣金将无法再申报。',
       emptyShiftTitle: '未记录任何项目就签退？',
       emptyShiftWarning:
         '本班次您尚未记录任何酒水或小费。签退即代表班次结束，之后无法再补登今晚的佣金。确实无项可记录时才请继续。',
       emptyShiftConfirm: '确认，仍然签退',
       locPermissionOff: '定位权限已关闭 — 请允许后再签到。',
       gpsReadFailed: '无法读取定位 — 请检查定位权限后重试。',
-      locationDenied: 'InnocenZ 需要定位权限才能在门店为你签到。请在 设置 > InnocenZ > 位置 中开启，然后重试。',
+      locationDenied:
+        'InnocenZ 需要定位权限才能在门店为你签到。请在 设置 > InnocenZ > 位置 中开启，然后重试。',
       locationDisabled: '本机的定位服务已关闭。请开启 GPS／定位后重试。',
       locationTimeout: '无法获取定位。请到户外或窗边后重试。',
       locationUnknown: '无法读取你的位置。',
@@ -3392,7 +3537,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       title: '结算',
       history: '结算记录',
       bankNudgeTitle: '填写你的银行资料',
-      bankNudgeBody: '经纪公司无法转出这笔钱。请填写银行与账号，付款单才能转账给你。',
+      bankNudgeBody:
+        '经纪公司无法转出这笔钱。请填写银行与账号，付款单才能转账给你。',
       bankNudgeAction: '现在填写',
       lastWeek: '上周',
       thisWeek: '本周',
@@ -3422,7 +3568,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       disputeOpen: '争议处理中 · 经纪公司审核中',
       disputeOpenNamed: '{agency} · 争议处理中 · 经纪公司审核中',
       disputeBannerHint: '点按任一金额可查看其收据，并在那里撤回此争议。',
-      tapHint: '点按任一金额可查看其单号、班次与项目，并在那里提出争议 · 点按{red}金额可撤回误报的争议。',
+      tapHint:
+        '点按任一金额可查看其单号、班次与项目，并在那里提出争议 · 点按{red}金额可撤回误报的争议。',
       redWord: '红色',
       pvIssuedSunday: '结算单每周日发放 · 合计',
       pvOnDay: '结算单 {day} 发放',
@@ -3458,7 +3605,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       minutes: '{m} 分钟',
       withOvertime: '{base} · 加班 +{m} 分钟',
       otOnDay: '{day} {mins}',
-      otPending: '{parts} — 加班已在签退时记录，正在等待经纪公司处理。以上金额未包含这部分。',
+      otPending:
+        '{parts} — 加班已在签退时记录，正在等待经纪公司处理。以上金额未包含这部分。',
       withdrawDisputeTitle: '撤回争议？',
       disputeThisAmount: '对此金额提出争议',
       whichOneWrong: '哪一笔有误？',
@@ -3492,11 +3640,14 @@ export const translations: Record<AppLocale, AppTranslations> = {
       withdrawing: '撤回中…',
       withdrawDispute: '撤回争议',
       notDisputedHereTitle: '此处不可提出争议',
-      notDisputedHereBody: '{row} 由你的签到与签退时间计算得出，并非来自收据。如有误，请让经纪公司更正 {day} 的班次记录。',
+      notDisputedHereBody:
+        '{row} 由你的签到与签退时间计算得出，并非来自收据。如有误，请让经纪公司更正 {day} 的班次记录。',
       notReviewedTitle: '尚未审核',
-      notReviewedBody: '经纪公司仍在核对 {day} 的 {row} 收据。审核通过后，你即可在此对该金额提出争议。',
+      notReviewedBody:
+        '经纪公司仍在核对 {day} 的 {row} 收据。审核通过后，你即可在此对该金额提出争议。',
       openDayFirstTitle: '请先打开该日',
-      openDayFirstBody: '该日的金额来自多家经纪公司，因此无法在此把这项争议匹配到结算单。请打开该日，选择班次，并在那里撤回。',
+      openDayFirstBody:
+        '该日的金额来自多家经纪公司，因此无法在此把这项争议匹配到结算单。请打开该日，选择班次，并在那里撤回。',
       couldNotCancel: '无法撤回',
       tryAgain: '请重试。',
       cancelConfirmTitle: '撤回此争议？',
@@ -3504,10 +3655,12 @@ export const translations: Record<AppLocale, AppTranslations> = {
       keepIt: '保留',
       cancelDispute: '撤回争议',
       pickShiftFirstTitle: '请先选择班次',
-      pickShiftFirstBody: '该日的金额来自多家经纪公司。请打开该日，选择要提出争议的班次，然后重试。',
+      pickShiftFirstBody:
+        '该日的金额来自多家经纪公司。请打开该日，选择要提出争议的班次，然后重试。',
       noVoucherTitle: '暂无可提出争议的结算单',
       noVoucherLast: '上周的结算单尚未发放 — 暂时没有可提出争议的内容。',
-      noVoucherThis: '本周的结算单尚未开立 — 请先记录一个班次，之后才能对其中的金额提出争议。',
+      noVoucherThis:
+        '本周的结算单尚未开立 — 请先记录一个班次，之后才能对其中的金额提出争议。',
       disputeFailed: '争议提交失败',
       nVouchersThisWeek: '本周有 {n} 张结算单',
       multiAgencyHint: '你为多家经纪公司工作。每家分别付款并单独签名。',
@@ -3637,7 +3790,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       stampPm: '{y}年{mon}{d}日 下午 {time}',
     },
     jobs: {
-      banner: '可申请交通、妆发、服装等服务 — 如需离开经纪公司，请在「服务」中选择「离开经纪公司」。',
+      banner:
+        '可申请交通、妆发、服装等服务 — 如需离开经纪公司，请在「服务」中选择「离开经纪公司」。',
       orderService: '申请服务',
       filterBookings: '筛选预约',
       countOf: '{shown}/{total} 条',
@@ -3654,7 +3808,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       tapToExpand: '点按展开',
       noOrders: '暂无服务订单',
       iconGuide: '图标说明',
-      iconGuideBody: '每个图标的含义 — 同一图标在各处含义相同。今日 · 发布职位 · 班次 · 签到 · 结算 · 记录 · 我的 · 通知 · 酒水 · 小费 · 退出登录。',
+      iconGuideBody:
+        '每个图标的含义 — 同一图标在各处含义相同。今日 · 发布职位 · 班次 · 签到 · 结算 · 记录 · 我的 · 通知 · 酒水 · 小费 · 退出登录。',
       serviceRequestTitle: '服务申请',
       orderServiceTitle: '申请经纪公司服务',
       sheetSubtitle: '申请附加服务 — 管理员将审核并确认。',
@@ -3783,7 +3938,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       tierShortNotice: '短时通知（提前 {from}–{to} 小时）— 扣日薪的 {pct}%',
       tierLate: '临时取消（提前不足 {h} 小时）— 扣日薪的 {pct}%',
       markUnavailable: '标记为不可接班',
-      markUnavailableNote: '经纪公司会在排班表上看到这一天已被标记，不会为你安排班次。填写原因是可选的。',
+      markUnavailableNote:
+        '经纪公司会在排班表上看到这一天已被标记，不会为你安排班次。填写原因是可选的。',
       reasonOptionalPlaceholder: '原因（选填）— 例如家庭活动',
       blockDayFailed: '无法更新该日期，请重试。',
       cancelNote: '班次由经纪公司安排 — 取消后会立即通知经纪公司。',
@@ -3797,9 +3953,11 @@ export const translations: Record<AppLocale, AppTranslations> = {
       cancelFailed: '取消失败，请重试。',
       notSignedIn: '尚未登录。',
       mcLeave: '病假 / 请假',
-      mcLeaveNote: '因病假或事假无法出勤？向经纪公司提交申请 — 在获批之前，你仍留在这个班次上。',
+      mcLeaveNote:
+        '因病假或事假无法出勤？向经纪公司提交申请 — 在获批之前，你仍留在这个班次上。',
       noPenaltyWhenApproved: '获批后不扣款',
-      noPenaltyWhenApprovedBody: '病假 / 请假获批后，本次班次免责且不扣款。若被拒绝，班次仍属于你 — 改为取消将按取消规则处理。',
+      noPenaltyWhenApprovedBody:
+        '病假 / 请假获批后，本次班次免责且不扣款。若被拒绝，班次仍属于你 — 改为取消将按取消规则处理。',
       mcPhotoRequired: '病假单 / 证明照片（必填）',
       takePhoto: '拍照',
       uploadPhoto: '上传照片',
@@ -3814,7 +3972,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       leaveRejectedNote: '请假申请已被拒绝 — 你仍需出勤这个班次。',
       leavePendingNote: '病假 / 请假已提交 — 等待经纪公司审核。',
       shiftsThisDay: '当天班次',
-      shiftNoLongerOnSchedule: '此通知中的班次已不在你的排班上 — 通知发出后，该预订已被移除。',
+      shiftNoLongerOnSchedule:
+        '此通知中的班次已不在你的排班上 — 通知发出后，该预订已被移除。',
       outcomeCancelled: '已取消',
       outcomeNoShow: '已标记为缺勤',
       outcomeLeaveRequested: '已提交请假',
@@ -3822,8 +3981,10 @@ export const translations: Record<AppLocale, AppTranslations> = {
       outcomeCheckedInOut: '已签到并签退',
       outcomeCheckedIn: '已签到',
       outcomeNotStarted: '已排班 — 尚未开始',
-      missedNoteOne: '这个班次没有签到记录，也没有病假 / 请假或取消记录。如有出入，请联系你的经纪公司。',
-      missedNoteMany: '上方标记的班次没有签到记录，也没有病假 / 请假或取消记录。如有出入，请联系你的经纪公司。',
+      missedNoteOne:
+        '这个班次没有签到记录，也没有病假 / 请假或取消记录。如有出入，请联系你的经纪公司。',
+      missedNoteMany:
+        '上方标记的班次没有签到记录，也没有病假 / 请假或取消记录。如有出入，请联系你的经纪公司。',
       dateTopbar: '{mon}{d}日 {dow}',
       dateDayMonth: '{mon}{d}日',
       sealedPendingPv: '已封存 · 结算单待发放',
@@ -3865,7 +4026,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       dayShort: '{mon}{d}日 {dow}',
       dayLong: '{y}年{mon}{d}日 {dow}',
       notLinked: '未关联班次',
-      noShiftNote: '这笔记录是在没有开班的情况下登记的，因此没有签到记录可显示。下方的收据仍是凭证。',
+      noShiftNote:
+        '这笔记录是在没有开班的情况下登记的，因此没有签到记录可显示。下方的收据仍是凭证。',
       shiftTimesUnavailable: '目前无法获取班次时间。下方的收据仍是凭证。',
       shiftFallback: '班次',
       expandA11y: '{title} — 点击查看签到、收据与项目',
@@ -3887,8 +4049,10 @@ export const translations: Record<AppLocale, AppTranslations> = {
       noticeBefore: '班次开始前 {span}',
       noticeAfter: '班次开始后 {span}',
       hint: '构成这个金额的全部明细。请用纸质收据核对订单号。',
-      mismatch: '此清单合计为 {listed}，但表格显示 {grid}。请上报此问题 — 不要签字确认。',
-      openDisputeWholeDay: '你有一项未结的争议涵盖这一整天 — 下方每个班次都包含在内。',
+      mismatch:
+        '此清单合计为 {listed}，但表格显示 {grid}。请上报此问题 — 不要签字确认。',
+      openDisputeWholeDay:
+        '你有一项未结的争议涵盖这一整天 — 下方每个班次都包含在内。',
       nothingLogged: '这一天没有任何记录。',
       tagDisputed: '有争议',
       tagVerified: '已核实',
@@ -3994,14 +4158,16 @@ export const translations: Record<AppLocale, AppTranslations> = {
       dayDisputed: '有异议',
       dayDeducted: '已扣款',
       verifiedCount: '已核实 {n} 天',
-      tapHint: '点击酒水或小费金额可在结算页提出异议 — {red}金额表示已有未结异议。',
+      tapHint:
+        '点击酒水或小费金额可在结算页提出异议 — {red}金额表示已有未结异议。',
       tapHintRed: '红色',
       disputeOpen: '异议处理中',
       disputeBannerBody: '经纪公司正在复核被标记的金额 — 详情请见结算页。',
       pendingYourReview: '待你审阅',
       waitingForAgency: '等待经纪公司',
       reviewThenSign: '请逐日核对，然后签名确认本周收入。',
-      notIssuedYet: '经纪公司尚未发出此结算单 — 你可以先查看，但在他们发出前无需签名。',
+      notIssuedYet:
+        '经纪公司尚未发出此结算单 — 你可以先查看，但在他们发出前无需签名。',
       awaitingSignature: '待签名',
       signed: '已签名',
       netPayable: '应付净额',
@@ -4039,10 +4205,12 @@ export const translations: Record<AppLocale, AppTranslations> = {
       noVoucherTitle: '暂无可签署的结算单',
       noVoucherBody: '此结算单不在服务器上 — 请返回结算页刷新后重试。',
       notFoundTitle: '找不到此结算单',
-      notFoundBody: '此结算单不在你的付款记录或上周薪资中 — 可能已被替换或移除。此处不会显示其他结算单。',
+      notFoundBody:
+        '此结算单不在你的付款记录或上周薪资中 — 可能已被替换或移除。此处不会显示其他结算单。',
       loadingVoucher: '正在加载结算单…',
       loadFailedTitle: '无法加载此结算单',
-      loadFailedBody: '你的结算单未能加载，暂时无法显示此单。请检查网络后重试。',
+      loadFailedBody:
+        '你的结算单未能加载，暂时无法显示此单。请检查网络后重试。',
       notSignedTitle: '未签名',
       notSignedBody: '{reason}\n\n未保存任何内容 — 有信号时请重试。',
       couldNotReachAgency: '无法连接经纪公司。',
@@ -4087,7 +4255,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       ocrDetectedAsRead: 'OCR 识别结果 · 按收据原样读取',
       eachPrice: '每件 {price}',
       wasHappyHour: '（原价 {price} · 欢乐时光 −{pct}%）',
-      detectedSummary: '{items} 项{noun} · {units} 件 · {total} · 预计佣金 {commission}',
+      detectedSummary:
+        '{items} 项{noun} · {units} 件 · {total} · 预计佣金 {commission}',
       setQuantityAtLeastOne: '请至少为一个项目设置数量。',
       saving: '保存中…',
       confirmAndLog: '确认并记录收据',
@@ -4095,18 +4264,21 @@ export const translations: Record<AppLocale, AppTranslations> = {
       manualPill: '手动自行记录',
       keyInAmount: '输入金额 · 由经纪公司核实。',
       ocrMatchesCatalog: 'OCR 读取收据并匹配本门店的 {n} 项{noun}',
-      dateIgnored: '已忽略“{raw}” → {parsed} · 与本班次相差 {days} 天（{shift}）',
+      dateIgnored:
+        '已忽略“{raw}” → {parsed} · 与本班次相差 {days} 天（{shift}）',
       ocrLinesOne: '{n} 行',
       ocrLinesMany: '{n} 行',
       showOcrText: '查看 OCR 读到的内容（{lines}）',
       hideOcrText: '隐藏 OCR 读到的内容（{lines}）',
-      ocrRawHint: '只有当项目名称出现在以上某一行时才会被识别。如果这里缺少名称或名称有误，问题出在纸质收据或照片上 — 请把收据放平、靠近后重新扫描。',
+      ocrRawHint:
+        '只有当项目名称出现在以上某一行时才会被识别。如果这里缺少名称或名称有误，问题出在纸质收据或照片上 — 请把收据放平、靠近后重新扫描。',
       notFoundOnScan: '扫描未识别 · 若收据上有请手动添加',
       eachPriceNotRead: '每件 {price} · OCR 未读到此项',
       eventPricesTitle: '{event} 价目',
       eventPricesNote: '今晚活动自己的价目 — 你今晚记录的金额按此价目计算。',
       addItem: '+ 添加',
-      onlyAddWhatShows: '只添加收据上确实有的项目 — 经纪公司会对照你的照片核实。',
+      onlyAddWhatShows:
+        '只添加收据上确实有的项目 — 经纪公司会对照你的照片核实。',
       pointOcrLists: '对准收据 — OCR 会列出读到的{noun}',
       scanAgainCatch: '再扫描一次，补上 OCR 漏掉的{noun}',
       scanItems: '扫描{noun}',
@@ -4128,7 +4300,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       snapToEnableSubmit: '⚠ 拍一张照片后才能提交。',
       noteOptional: '给经纪公司的备注（选填）',
       noteRequired: '给经纪公司的备注（必填）',
-      notePlaceholder: '收据上的数量 / 价格 / 日期不清楚？请说明 — 或确认全部一致。',
+      notePlaceholder:
+        '收据上的数量 / 价格 / 日期不清楚？请说明 — 或确认全部一致。',
       updateSelfLog: '更新自行记录',
       submitScanFirst: '提交自行记录 · 请先扫描{noun}',
       writeNoteToSubmit: '填写给经纪公司的备注后才能提交',
@@ -4145,15 +4318,20 @@ export const translations: Record<AppLocale, AppTranslations> = {
       wrongScanPrefix: '扫错了？签到页 →',
       wrongScanSuffix: '· 待审核的自行记录可以编辑或删除。',
       backToAttendance: '返回出勤',
-      ocrUnavailable: '手机端 OCR 需要开发版应用。照片已保留作为证明 — 请改用自行记录。',
-      dateDroppedNote: '它确实读到了“{raw}”（{parsed}），但与本班次（{shift}）相差 {days} 天 — 距离太远，不可能是这张收据的日期，因此被丢弃，以免记到错误的周次。',
-      noneMatchedWithList: 'OCR 读取了照片，但没有找到 {outlet} 的任何{noun} — 它查找的是：{wanted}。请扫描印有其中项目的收据，或在下方自行记录（照片已保留作为证明）。',
-      noneMatched: 'OCR 读取了照片，但没有找到 {outlet} 的任何{noun}。请扫描印有这些项目的收据，或在下方自行记录（照片已保留作为证明）。',
+      ocrUnavailable:
+        '手机端 OCR 需要开发版应用。照片已保留作为证明 — 请改用自行记录。',
+      dateDroppedNote:
+        '它确实读到了“{raw}”（{parsed}），但与本班次（{shift}）相差 {days} 天 — 距离太远，不可能是这张收据的日期，因此被丢弃，以免记到错误的周次。',
+      noneMatchedWithList:
+        'OCR 读取了照片，但没有找到 {outlet} 的任何{noun} — 它查找的是：{wanted}。请扫描印有其中项目的收据，或在下方自行记录（照片已保留作为证明）。',
+      noneMatched:
+        'OCR 读取了照片，但没有找到 {outlet} 的任何{noun}。请扫描印有这些项目的收据，或在下方自行记录（照片已保留作为证明）。',
       fieldOrderNo: '订单号',
       fieldDate: '日期',
       fieldTime: '时间',
       andJoin: '、',
-      couldNotReadFields: 'OCR 还读不到收据上的{fields} — 请靠近收据的那一部分（放平、避免反光）后重新扫描。已读到的字段会保留。',
+      couldNotReadFields:
+        'OCR 还读不到收据上的{fields} — 请靠近收据的那一部分（放平、避免反光）后重新扫描。已读到的字段会保留。',
       couldNotSave: '保存失败，请重试。',
       setQuantityFirst: '请先设置{noun}的数量。',
       snapProofFirst: '提交前请先拍一张证明照片。',
@@ -4161,13 +4339,15 @@ export const translations: Record<AppLocale, AppTranslations> = {
       setAmountFirst: '请先输入金额。',
     },
     errors: {
-      backendUnreachable: '无法连接 InnocenZ 服务器 {base}。请确认它是否已启动。',
+      backendUnreachable:
+        '无法连接 InnocenZ 服务器 {base}。请确认它是否已启动。',
       requestFailed: '请求失败（{status}）',
       uploadFailed: '上传失败（{status}）',
       pdfExportFailed: 'PDF 导出失败（{status}）',
       excelExportFailed: 'Excel 导出失败（{status}）',
       photoTooLarge: '照片太大 — 请选择 5 MB 以下的照片',
-      uploadUnreachable: '上传失败 — 无法与 {base} 完成通信（{detail}）。请检查 Wi-Fi，并确认服务器已启动。',
+      uploadUnreachable:
+        '上传失败 — 无法与 {base} 完成通信（{detail}）。请检查 Wi-Fi，并确认服务器已启动。',
       networkError: '网络错误',
       notSignedIn: '尚未登录',
       invalidCode: '验证码无效',
@@ -4179,11 +4359,13 @@ export const translations: Record<AppLocale, AppTranslations> = {
       samePhone: '这已经是你的手机号',
       emailTaken: '该电子邮箱已被其他账号使用',
       phoneTaken: '该手机号已被其他账号使用',
-      signupNotCompleted: '无法完成注册 —— 如果您已有账号，请直接登录或重设密码。',
+      signupNotCompleted:
+        '无法完成注册 —— 如果您已有账号，请直接登录或重设密码。',
       signupPhoneHasAccount: '该手机号已有账号 —— 请直接登录，或重设密码。',
       phoneVerificationExpired: '手机验证已失效或已过期 — 请重新验证',
       noContactChannel: '你的账号没有可接收验证码的手机号或电子邮箱',
-      addContactBeforePasswordChange: '请先为账号添加手机号或电子邮箱，再修改密码',
+      addContactBeforePasswordChange:
+        '请先为账号添加手机号或电子邮箱，再修改密码',
       currentPasswordIncorrect: '当前密码不正确',
       passwordMustDiffer: '新密码不能与当前密码相同',
       changeEmailInSecurity: '请在安全设置中更换电子邮箱',
@@ -4215,15 +4397,18 @@ export const translations: Record<AppLocale, AppTranslations> = {
       shiftCancelledBody: '你已不在 {date} 的这个班次上。',
       shiftWithdrawnTitle: '班次已撤销',
       shiftWithdrawnBody: '{venue} 撤销了 {date} 的班次，你已不在这个班次上。',
-      shiftWithdrawnBodyNoVenue: '门店撤销了 {date} 的班次，你已不在这个班次上。',
+      shiftWithdrawnBodyNoVenue:
+        '门店撤销了 {date} 的班次，你已不在这个班次上。',
       leaveApprovedTitle: '病假 / 请假已批准',
       leaveApprovedBody: '经纪公司已批准你的申请 — 本次班次免责且不扣款。',
       leaveRejectedTitle: '病假 / 请假被拒绝',
       leaveRejectedBody: '经纪公司拒绝了你的申请 — 你仍需出勤这个班次。',
       overtimeApprovedTitle: '加班已批准',
-      overtimeApprovedBody: '{date} 的 {minutes} 分钟加班已获批准 — {amount} 已列入该周的结算单。',
+      overtimeApprovedBody:
+        '{date} 的 {minutes} 分钟加班已获批准 — {amount} 已列入该周的结算单。',
       overtimeRejectedTitle: '加班未获批准',
-      overtimeRejectedBody: '{date} 的 {minutes} 分钟加班未获批准。如认为有误，请联系你的经纪公司。',
+      overtimeRejectedBody:
+        '{date} 的 {minutes} 分钟加班未获批准。如认为有误，请联系你的经纪公司。',
       disputeAcceptedTitle: '你的争议已被接受',
       disputeRejectedTitle: '你的争议已被拒绝',
       disputeBody: '{date} 的{component}',
@@ -4250,6 +4435,13 @@ export const translations: Record<AppLocale, AppTranslations> = {
       chinese: '简体中文',
       chineseTraditional: '繁體中文',
     },
+    viewAs: {
+      lookingAs: '正在查看',
+      lookOnly: '僅可查看，不能更改',
+      endedTitle: '查看已結束',
+      endedBody:
+        '請關閉此分頁。如需再次查看，請在管理網站按「以此人身份查看」。',
+    },
     common: {
       back: '返回',
       cancel: '取消',
@@ -4259,7 +4451,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       loading: '載入中…',
       loadingSession: '正在準備…',
       retry: '重試',
-      sessionOffline: '暫時無法連線 InnocenZ。你仍保持登入狀態——請檢查網路後重試。',
+      sessionOffline:
+        '暫時無法連線 InnocenZ。你仍保持登入狀態——請檢查網路後重試。',
       yes: '是',
       no: '否',
       outlet: '門店',
@@ -4307,10 +4500,12 @@ export const translations: Record<AppLocale, AppTranslations> = {
     },
     forgot: {
       title: '重設密碼',
-      phoneHint: '請輸入帳號的手機號碼。我們會透過 WhatsApp、簡訊和電子郵件向帳號上的聯絡方式傳送驗證碼。',
+      phoneHint:
+        '請輸入帳號的手機號碼。我們會透過 WhatsApp、簡訊和電子郵件向帳號上的聯絡方式傳送驗證碼。',
       byPhone: '手機號',
       byEmail: '電子郵箱',
-      emailHint: '請輸入帳號的電子郵箱。我們會透過 WhatsApp、簡訊和電子郵件向帳號上的聯絡方式傳送驗證碼。',
+      emailHint:
+        '請輸入帳號的電子郵箱。我們會透過 WhatsApp、簡訊和電子郵件向帳號上的聯絡方式傳送驗證碼。',
       emailLabel: '電子郵箱',
       sendCode: '傳送驗證碼',
       sending: '傳送中…',
@@ -4327,7 +4522,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       doneTitle: '密碼已更新',
       doneBody: '你可以使用新密碼登入。',
       backToSignIn: '返回登入',
-      codeSentInfo: '如果該帳號存在，我們已透過 WhatsApp、簡訊和電子郵件傳送驗證碼。',
+      codeSentInfo:
+        '如果該帳號存在，我們已透過 WhatsApp、簡訊和電子郵件傳送驗證碼。',
       passwordHint: '為你的帳號設定新密碼，至少 6 位。',
       resetFailed: '無法重設密碼',
     },
@@ -4394,8 +4590,10 @@ export const translations: Record<AppLocale, AppTranslations> = {
       awaitingApproval: '等待審批 · {names}',
       departureWaiting: '離開申請等待 {names} 審批',
       icNumber: '身分證 {ic}',
-      agencyLockedJoin: '等待 {names} 審批 — 在他們批准或拒絕前，無法更改經紀公司。',
-      agencyLockedLeave: '離開申請等待 {names} 審批 — 在有結果前，無法更改經紀公司。',
+      agencyLockedJoin:
+        '等待 {names} 審批 — 在他們批准或拒絕前，無法更改經紀公司。',
+      agencyLockedLeave:
+        '離開申請等待 {names} 審批 — 在有結果前，無法更改經紀公司。',
       agencyDeparturePending: '{name} · 離開待審批',
       leaveConfirm: '離開 {name}？薪資與班次必須結清，並需對方批准。',
       requestToLeave: '申請離開',
@@ -4413,7 +4611,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       profileSaved: '資料已儲存',
       saveFailed: '無法儲存資料',
       comcardUpdated: '名片卡已更新',
-      galleryUnavailable: '無法開啟相簿 — 請重新建置開發版應用（expo run:android）。',
+      galleryUnavailable:
+        '無法開啟相簿 — 請重新建置開發版應用（expo run:android）。',
       imageTooLarge: '圖片需小於 5 MB',
       avatarUpdated: '頭像已更新',
       avatarUploadFailed: '無法上傳照片',
@@ -4583,27 +4782,35 @@ export const translations: Record<AppLocale, AppTranslations> = {
       locating: '定位中…',
       metresFrom: '距離 {name} {m} 米',
       metresAway: '距離 {m} 米 — 請再靠近一些',
-      gpsNote: '只有在距離 {name} {m} 米以內才能簽到。手機僅為本次出勤紀錄分享位置。',
-      gpsNoteBypass: '只有在距離 {name} {m} 米以內才能簽到 — 示範期間暫時略過定位。',
+      gpsNote:
+        '只有在距離 {name} {m} 米以內才能簽到。手機僅為本次出勤紀錄分享位置。',
+      gpsNoteBypass:
+        '只有在距離 {name} {m} 米以內才能簽到 — 示範期間暫時略過定位。',
       duration: '時長 {d}',
-      otEstimate: '加班 {h} 小時（約 {amount}）— 這是我們根據你的簽到簽退時間估算的 · 未傳送給經紀公司，也不計入本次收入。如應支付，請與他們溝通。',
+      otEstimate:
+        '加班 {h} 小時（約 {amount}）— 這是我們根據你的簽到簽退時間估算的 · 未傳送給經紀公司，也不計入本次收入。如應支付，請與他們溝通。',
       cancelWarning: '經紀公司指派的班次 — 取消可能影響薪資。',
       reasonPlaceholder: '你為什麼要取消？',
-      locationExplainer: 'InnocenZ 僅將你的位置用於一件事 — 證明你簽到時確實在門店。',
+      locationExplainer:
+        'InnocenZ 僅將你的位置用於一件事 — 證明你簽到時確實在門店。',
       locCheckRadius: '距離門店 50 米內即可簽到',
       locCheckStamp: '簽到與簽退各紀錄一次位置',
       locCheckNoTracking: '絕不進行背景追蹤',
       holding: '按住中 {p}%',
-      missingPhotoOne: '有 {n} 筆紀錄缺少照片 — 請點按該列的紅色相機重新拍攝，或刪除該列，然後才能簽退。',
-      missingPhotoMany: '有 {n} 筆紀錄缺少照片 — 請點按該列的紅色相機重新拍攝，或刪除該列，然後才能簽退。',
-      nothingLogged: '尚未記錄任何項目。請在簽退前掃描收據，或自行記錄至少一筆酒水或小費 — 並附上照片。班次一旦結束，該筆佣金將無法再申報。',
+      missingPhotoOne:
+        '有 {n} 筆紀錄缺少照片 — 請點按該列的紅色相機重新拍攝，或刪除該列，然後才能簽退。',
+      missingPhotoMany:
+        '有 {n} 筆紀錄缺少照片 — 請點按該列的紅色相機重新拍攝，或刪除該列，然後才能簽退。',
+      nothingLogged:
+        '尚未記錄任何項目。請在簽退前掃描收據，或自行記錄至少一筆酒水或小費 — 並附上照片。班次一旦結束，該筆佣金將無法再申報。',
       emptyShiftTitle: '未記錄任何項目就簽退？',
       emptyShiftWarning:
         '本班次您尚未記錄任何酒水或小費。簽退即代表班次結束，之後無法再補登今晚的佣金。確實無項可記錄時才請繼續。',
       emptyShiftConfirm: '確認，仍然簽退',
       locPermissionOff: '定位權限已關閉 — 請允許後再簽到。',
       gpsReadFailed: '無法讀取定位 — 請檢查定位權限後重試。',
-      locationDenied: 'InnocenZ 需要定位權限才能在門店為你簽到。請在 設定 > InnocenZ > 位置 中開啟，然後重試。',
+      locationDenied:
+        'InnocenZ 需要定位權限才能在門店為你簽到。請在 設定 > InnocenZ > 位置 中開啟，然後重試。',
       locationDisabled: '本機的定位服務已關閉。請開啟 GPS／定位後重試。',
       locationTimeout: '無法取得定位。請到戶外或窗邊後重試。',
       locationUnknown: '無法讀取你的位置。',
@@ -4612,7 +4819,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       title: '結算',
       history: '結算紀錄',
       bankNudgeTitle: '填寫你的銀行資料',
-      bankNudgeBody: '經紀公司無法轉出這筆錢。請填寫銀行與帳號，付款單才能轉帳給你。',
+      bankNudgeBody:
+        '經紀公司無法轉出這筆錢。請填寫銀行與帳號，付款單才能轉帳給你。',
       bankNudgeAction: '現在填寫',
       lastWeek: '上週',
       thisWeek: '本週',
@@ -4642,7 +4850,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       disputeOpen: '爭議處理中 · 經紀公司審核中',
       disputeOpenNamed: '{agency} · 爭議處理中 · 經紀公司審核中',
       disputeBannerHint: '點按任一金額可查看其收據，並在那裡撤回此爭議。',
-      tapHint: '點按任一金額可查看其單號、班次與項目，並在那裡提出爭議 · 點按{red}金額可撤回誤報的爭議。',
+      tapHint:
+        '點按任一金額可查看其單號、班次與項目，並在那裡提出爭議 · 點按{red}金額可撤回誤報的爭議。',
       redWord: '紅色',
       pvIssuedSunday: '結算單每週日發放 · 合計',
       pvOnDay: '結算單 {day} 發放',
@@ -4678,7 +4887,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       minutes: '{m} 分鐘',
       withOvertime: '{base} · 加班 +{m} 分鐘',
       otOnDay: '{day} {mins}',
-      otPending: '{parts} — 加班已在簽退時記錄，正在等待經紀公司處理。以上金額未包含這部分。',
+      otPending:
+        '{parts} — 加班已在簽退時記錄，正在等待經紀公司處理。以上金額未包含這部分。',
       withdrawDisputeTitle: '撤回爭議？',
       disputeThisAmount: '對此金額提出爭議',
       whichOneWrong: '哪一筆有誤？',
@@ -4712,11 +4922,14 @@ export const translations: Record<AppLocale, AppTranslations> = {
       withdrawing: '撤回中…',
       withdrawDispute: '撤回爭議',
       notDisputedHereTitle: '此處不可提出爭議',
-      notDisputedHereBody: '{row} 由你的簽到與簽退時間計算得出，並非來自收據。如有誤，請讓經紀公司更正 {day} 的班次紀錄。',
+      notDisputedHereBody:
+        '{row} 由你的簽到與簽退時間計算得出，並非來自收據。如有誤，請讓經紀公司更正 {day} 的班次紀錄。',
       notReviewedTitle: '尚未審核',
-      notReviewedBody: '經紀公司仍在核對 {day} 的 {row} 收據。審核通過後，你即可在此對該金額提出爭議。',
+      notReviewedBody:
+        '經紀公司仍在核對 {day} 的 {row} 收據。審核通過後，你即可在此對該金額提出爭議。',
       openDayFirstTitle: '請先打開該日',
-      openDayFirstBody: '該日的金額來自多家經紀公司，因此無法在此把這項爭議匹配到結算單。請打開該日，選擇班次，並在那裡撤回。',
+      openDayFirstBody:
+        '該日的金額來自多家經紀公司，因此無法在此把這項爭議匹配到結算單。請打開該日，選擇班次，並在那裡撤回。',
       couldNotCancel: '無法撤回',
       tryAgain: '請重試。',
       cancelConfirmTitle: '撤回此爭議？',
@@ -4724,10 +4937,12 @@ export const translations: Record<AppLocale, AppTranslations> = {
       keepIt: '保留',
       cancelDispute: '撤回爭議',
       pickShiftFirstTitle: '請先選擇班次',
-      pickShiftFirstBody: '該日的金額來自多家經紀公司。請打開該日，選擇要提出爭議的班次，然後重試。',
+      pickShiftFirstBody:
+        '該日的金額來自多家經紀公司。請打開該日，選擇要提出爭議的班次，然後重試。',
       noVoucherTitle: '暫無可提出爭議的結算單',
       noVoucherLast: '上週的結算單尚未發放 — 暫時沒有可提出爭議的內容。',
-      noVoucherThis: '本週的結算單尚未開立 — 請先記錄一個班次，之後才能對其中的金額提出爭議。',
+      noVoucherThis:
+        '本週的結算單尚未開立 — 請先記錄一個班次，之後才能對其中的金額提出爭議。',
       disputeFailed: '爭議提交失敗',
       nVouchersThisWeek: '本週有 {n} 張結算單',
       multiAgencyHint: '你為多家經紀公司工作。每家分別付款並單獨簽名。',
@@ -4857,7 +5072,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       stampPm: '{y}年{mon}{d}日 下午 {time}',
     },
     jobs: {
-      banner: '可申請交通、妝髮、服裝等服務 — 如需離開經紀公司，請在「服務」中選擇「離開經紀公司」。',
+      banner:
+        '可申請交通、妝髮、服裝等服務 — 如需離開經紀公司，請在「服務」中選擇「離開經紀公司」。',
       orderService: '申請服務',
       filterBookings: '篩選預約',
       countOf: '{shown}/{total} 筆',
@@ -4874,7 +5090,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       tapToExpand: '點按展開',
       noOrders: '暫無服務訂單',
       iconGuide: '圖示說明',
-      iconGuideBody: '每個圖示的含義 — 同一圖示在各處含義相同。今日 · 發布職位 · 班次 · 簽到 · 結算 · 紀錄 · 我的 · 通知 · 酒水 · 小費 · 登出。',
+      iconGuideBody:
+        '每個圖示的含義 — 同一圖示在各處含義相同。今日 · 發布職位 · 班次 · 簽到 · 結算 · 紀錄 · 我的 · 通知 · 酒水 · 小費 · 登出。',
       serviceRequestTitle: '服務申請',
       orderServiceTitle: '申請經紀公司服務',
       sheetSubtitle: '申請附加服務 — 管理員將審核並確認。',
@@ -5003,7 +5220,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       tierShortNotice: '短時通知（提前 {from}–{to} 小時）— 扣日薪的 {pct}%',
       tierLate: '臨時取消（提前不足 {h} 小時）— 扣日薪的 {pct}%',
       markUnavailable: '標記為不可接班',
-      markUnavailableNote: '經紀公司會在排班表上看到這一天已被標記，不會為你安排班次。填寫原因是可選的。',
+      markUnavailableNote:
+        '經紀公司會在排班表上看到這一天已被標記，不會為你安排班次。填寫原因是可選的。',
       reasonOptionalPlaceholder: '原因（選填）— 例如家庭活動',
       blockDayFailed: '無法更新該日期，請重試。',
       cancelNote: '班次由經紀公司安排 — 取消後會立即通知經紀公司。',
@@ -5017,9 +5235,11 @@ export const translations: Record<AppLocale, AppTranslations> = {
       cancelFailed: '取消失敗，請重試。',
       notSignedIn: '尚未登入。',
       mcLeave: '病假 / 請假',
-      mcLeaveNote: '因病假或事假無法出勤？向經紀公司提交申請 — 在獲批之前，你仍留在這個班次上。',
+      mcLeaveNote:
+        '因病假或事假無法出勤？向經紀公司提交申請 — 在獲批之前，你仍留在這個班次上。',
       noPenaltyWhenApproved: '獲批後不扣款',
-      noPenaltyWhenApprovedBody: '病假 / 請假獲批後，本次班次免責且不扣款。若被拒絕，班次仍屬於你 — 改為取消將按取消規則處理。',
+      noPenaltyWhenApprovedBody:
+        '病假 / 請假獲批後，本次班次免責且不扣款。若被拒絕，班次仍屬於你 — 改為取消將按取消規則處理。',
       mcPhotoRequired: '病假單 / 證明照片（必填）',
       takePhoto: '拍照',
       uploadPhoto: '上傳照片',
@@ -5034,7 +5254,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       leaveRejectedNote: '請假申請已被拒絕 — 你仍需出勤這個班次。',
       leavePendingNote: '病假 / 請假已提交 — 等待經紀公司審核。',
       shiftsThisDay: '當天班次',
-      shiftNoLongerOnSchedule: '此通知中的班次已不在你的排班上 — 通知發出後，該預訂已被移除。',
+      shiftNoLongerOnSchedule:
+        '此通知中的班次已不在你的排班上 — 通知發出後，該預訂已被移除。',
       outcomeCancelled: '已取消',
       outcomeNoShow: '已標記為缺勤',
       outcomeLeaveRequested: '已提交請假',
@@ -5042,8 +5263,10 @@ export const translations: Record<AppLocale, AppTranslations> = {
       outcomeCheckedInOut: '已簽到並簽退',
       outcomeCheckedIn: '已簽到',
       outcomeNotStarted: '已排班 — 尚未開始',
-      missedNoteOne: '這個班次沒有簽到紀錄，也沒有病假 / 請假或取消紀錄。如有出入，請聯絡你的經紀公司。',
-      missedNoteMany: '上方標記的班次沒有簽到紀錄，也沒有病假 / 請假或取消紀錄。如有出入，請聯絡你的經紀公司。',
+      missedNoteOne:
+        '這個班次沒有簽到紀錄，也沒有病假 / 請假或取消紀錄。如有出入，請聯絡你的經紀公司。',
+      missedNoteMany:
+        '上方標記的班次沒有簽到紀錄，也沒有病假 / 請假或取消紀錄。如有出入，請聯絡你的經紀公司。',
       dateTopbar: '{mon}{d}日 {dow}',
       dateDayMonth: '{mon}{d}日',
       sealedPendingPv: '已封存 · 結算單待發放',
@@ -5085,7 +5308,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       dayShort: '{mon}{d}日 {dow}',
       dayLong: '{y}年{mon}{d}日 {dow}',
       notLinked: '未關聯班次',
-      noShiftNote: '這筆紀錄是在沒有開班的情況下登記的，因此沒有簽到紀錄可顯示。下方的收據仍是憑證。',
+      noShiftNote:
+        '這筆紀錄是在沒有開班的情況下登記的，因此沒有簽到紀錄可顯示。下方的收據仍是憑證。',
       shiftTimesUnavailable: '目前無法取得班次時間。下方的收據仍是憑證。',
       shiftFallback: '班次',
       expandA11y: '{title} — 點擊查看簽到、收據與項目',
@@ -5107,8 +5331,10 @@ export const translations: Record<AppLocale, AppTranslations> = {
       noticeBefore: '班次開始前 {span}',
       noticeAfter: '班次開始後 {span}',
       hint: '構成這個金額的全部明細。請用紙本收據核對訂單號。',
-      mismatch: '此清單合計為 {listed}，但表格顯示 {grid}。請回報此問題 — 不要簽名確認。',
-      openDisputeWholeDay: '你有一項未結的爭議涵蓋這一整天 — 下方每個班次都包含在內。',
+      mismatch:
+        '此清單合計為 {listed}，但表格顯示 {grid}。請回報此問題 — 不要簽名確認。',
+      openDisputeWholeDay:
+        '你有一項未結的爭議涵蓋這一整天 — 下方每個班次都包含在內。',
       nothingLogged: '這一天沒有任何紀錄。',
       tagDisputed: '有爭議',
       tagVerified: '已核實',
@@ -5214,14 +5440,16 @@ export const translations: Record<AppLocale, AppTranslations> = {
       dayDisputed: '有異議',
       dayDeducted: '已扣款',
       verifiedCount: '已核實 {n} 天',
-      tapHint: '點擊酒水或小費金額可在結算頁提出異議 — {red}金額表示已有未結異議。',
+      tapHint:
+        '點擊酒水或小費金額可在結算頁提出異議 — {red}金額表示已有未結異議。',
       tapHintRed: '紅色',
       disputeOpen: '異議處理中',
       disputeBannerBody: '經紀公司正在複核被標記的金額 — 詳情請見結算頁。',
       pendingYourReview: '待你審閱',
       waitingForAgency: '等待經紀公司',
       reviewThenSign: '請逐日核對，然後簽名確認本週收入。',
-      notIssuedYet: '經紀公司尚未發出此結算單 — 你可以先查看，但在他們發出前無需簽名。',
+      notIssuedYet:
+        '經紀公司尚未發出此結算單 — 你可以先查看，但在他們發出前無需簽名。',
       awaitingSignature: '待簽名',
       signed: '已簽名',
       netPayable: '應付淨額',
@@ -5259,10 +5487,12 @@ export const translations: Record<AppLocale, AppTranslations> = {
       noVoucherTitle: '暫無可簽署的結算單',
       noVoucherBody: '此結算單不在伺服器上 — 請返回結算頁重新整理後再試。',
       notFoundTitle: '找不到此結算單',
-      notFoundBody: '此結算單不在你的付款紀錄或上週薪資中 — 可能已被替換或移除。此處不會顯示其他結算單。',
+      notFoundBody:
+        '此結算單不在你的付款紀錄或上週薪資中 — 可能已被替換或移除。此處不會顯示其他結算單。',
       loadingVoucher: '正在載入結算單…',
       loadFailedTitle: '無法載入此結算單',
-      loadFailedBody: '你的結算單未能載入，暫時無法顯示此單。請檢查網路後再試。',
+      loadFailedBody:
+        '你的結算單未能載入，暫時無法顯示此單。請檢查網路後再試。',
       notSignedTitle: '未簽名',
       notSignedBody: '{reason}\n\n未儲存任何內容 — 有訊號時請重試。',
       couldNotReachAgency: '無法連線經紀公司。',
@@ -5307,7 +5537,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       ocrDetectedAsRead: 'OCR 辨識結果 · 按收據原樣讀取',
       eachPrice: '每件 {price}',
       wasHappyHour: '（原價 {price} · 歡樂時光 −{pct}%）',
-      detectedSummary: '{items} 項{noun} · {units} 件 · {total} · 預計佣金 {commission}',
+      detectedSummary:
+        '{items} 項{noun} · {units} 件 · {total} · 預計佣金 {commission}',
       setQuantityAtLeastOne: '請至少為一個項目設定數量。',
       saving: '儲存中…',
       confirmAndLog: '確認並記錄收據',
@@ -5315,18 +5546,21 @@ export const translations: Record<AppLocale, AppTranslations> = {
       manualPill: '手動自行記錄',
       keyInAmount: '輸入金額 · 由經紀公司核實。',
       ocrMatchesCatalog: 'OCR 讀取收據並比對本門店的 {n} 項{noun}',
-      dateIgnored: '已忽略「{raw}」 → {parsed} · 與本班次相差 {days} 天（{shift}）',
+      dateIgnored:
+        '已忽略「{raw}」 → {parsed} · 與本班次相差 {days} 天（{shift}）',
       ocrLinesOne: '{n} 行',
       ocrLinesMany: '{n} 行',
       showOcrText: '查看 OCR 讀到的內容（{lines}）',
       hideOcrText: '隱藏 OCR 讀到的內容（{lines}）',
-      ocrRawHint: '只有當項目名稱出現在以上某一行時才會被辨識。如果這裡缺少名稱或名稱有誤，問題出在紙本收據或照片上 — 請把收據放平、靠近後重新掃描。',
+      ocrRawHint:
+        '只有當項目名稱出現在以上某一行時才會被辨識。如果這裡缺少名稱或名稱有誤，問題出在紙本收據或照片上 — 請把收據放平、靠近後重新掃描。',
       notFoundOnScan: '掃描未辨識 · 若收據上有請手動新增',
       eachPriceNotRead: '每件 {price} · OCR 未讀到此項',
       eventPricesTitle: '{event} 價目',
       eventPricesNote: '今晚活動自己的價目 — 你今晚記錄的金額按此價目計算。',
       addItem: '+ 新增',
-      onlyAddWhatShows: '只新增收據上確實有的項目 — 經紀公司會對照你的照片核實。',
+      onlyAddWhatShows:
+        '只新增收據上確實有的項目 — 經紀公司會對照你的照片核實。',
       pointOcrLists: '對準收據 — OCR 會列出讀到的{noun}',
       scanAgainCatch: '再掃描一次，補上 OCR 漏掉的{noun}',
       scanItems: '掃描{noun}',
@@ -5348,7 +5582,8 @@ export const translations: Record<AppLocale, AppTranslations> = {
       snapToEnableSubmit: '⚠ 拍一張照片後才能提交。',
       noteOptional: '給經紀公司的備註（選填）',
       noteRequired: '給經紀公司的備註（必填）',
-      notePlaceholder: '收據上的數量 / 價格 / 日期不清楚？請說明 — 或確認全部一致。',
+      notePlaceholder:
+        '收據上的數量 / 價格 / 日期不清楚？請說明 — 或確認全部一致。',
       updateSelfLog: '更新自行記錄',
       submitScanFirst: '提交自行記錄 · 請先掃描{noun}',
       writeNoteToSubmit: '填寫給經紀公司的備註後才能提交',
@@ -5365,15 +5600,20 @@ export const translations: Record<AppLocale, AppTranslations> = {
       wrongScanPrefix: '掃錯了？簽到頁 →',
       wrongScanSuffix: '· 待審核的自行記錄可以編輯或刪除。',
       backToAttendance: '返回出勤',
-      ocrUnavailable: '手機端 OCR 需要開發版應用。照片已保留作為證明 — 請改用自行記錄。',
-      dateDroppedNote: '它確實讀到了「{raw}」（{parsed}），但與本班次（{shift}）相差 {days} 天 — 距離太遠，不可能是這張收據的日期，因此被丟棄，以免記到錯誤的週次。',
-      noneMatchedWithList: 'OCR 讀取了照片，但沒有找到 {outlet} 的任何{noun} — 它查找的是：{wanted}。請掃描印有其中項目的收據，或在下方自行記錄（照片已保留作為證明）。',
-      noneMatched: 'OCR 讀取了照片，但沒有找到 {outlet} 的任何{noun}。請掃描印有這些項目的收據，或在下方自行記錄（照片已保留作為證明）。',
+      ocrUnavailable:
+        '手機端 OCR 需要開發版應用。照片已保留作為證明 — 請改用自行記錄。',
+      dateDroppedNote:
+        '它確實讀到了「{raw}」（{parsed}），但與本班次（{shift}）相差 {days} 天 — 距離太遠，不可能是這張收據的日期，因此被丟棄，以免記到錯誤的週次。',
+      noneMatchedWithList:
+        'OCR 讀取了照片，但沒有找到 {outlet} 的任何{noun} — 它查找的是：{wanted}。請掃描印有其中項目的收據，或在下方自行記錄（照片已保留作為證明）。',
+      noneMatched:
+        'OCR 讀取了照片，但沒有找到 {outlet} 的任何{noun}。請掃描印有這些項目的收據，或在下方自行記錄（照片已保留作為證明）。',
       fieldOrderNo: '訂單號',
       fieldDate: '日期',
       fieldTime: '時間',
       andJoin: '、',
-      couldNotReadFields: 'OCR 還讀不到收據上的{fields} — 請靠近收據的那一部分（放平、避免反光）後重新掃描。已讀到的欄位會保留。',
+      couldNotReadFields:
+        'OCR 還讀不到收據上的{fields} — 請靠近收據的那一部分（放平、避免反光）後重新掃描。已讀到的欄位會保留。',
       couldNotSave: '儲存失敗，請重試。',
       setQuantityFirst: '請先設定{noun}的數量。',
       snapProofFirst: '提交前請先拍一張證明照片。',
@@ -5381,13 +5621,15 @@ export const translations: Record<AppLocale, AppTranslations> = {
       setAmountFirst: '請先輸入金額。',
     },
     errors: {
-      backendUnreachable: '無法連線 InnocenZ 伺服器 {base}。請確認它是否已啟動。',
+      backendUnreachable:
+        '無法連線 InnocenZ 伺服器 {base}。請確認它是否已啟動。',
       requestFailed: '請求失敗（{status}）',
       uploadFailed: '上傳失敗（{status}）',
       pdfExportFailed: 'PDF 匯出失敗（{status}）',
       excelExportFailed: 'Excel 匯出失敗（{status}）',
       photoTooLarge: '照片太大 — 請選擇 5 MB 以下的照片',
-      uploadUnreachable: '上傳失敗 — 無法與 {base} 完成通訊（{detail}）。請檢查 Wi-Fi，並確認伺服器已啟動。',
+      uploadUnreachable:
+        '上傳失敗 — 無法與 {base} 完成通訊（{detail}）。請檢查 Wi-Fi，並確認伺服器已啟動。',
       networkError: '網路錯誤',
       notSignedIn: '尚未登入',
       invalidCode: '驗證碼無效',
@@ -5399,11 +5641,13 @@ export const translations: Record<AppLocale, AppTranslations> = {
       samePhone: '這已經是你的手機號',
       emailTaken: '此電子郵箱已被其他帳號使用',
       phoneTaken: '此手機號已被其他帳號使用',
-      signupNotCompleted: '無法完成註冊 —— 如果您已有帳號，請直接登入或重設密碼。',
+      signupNotCompleted:
+        '無法完成註冊 —— 如果您已有帳號，請直接登入或重設密碼。',
       signupPhoneHasAccount: '此手機號已有帳號 —— 請直接登入，或重設密碼。',
       phoneVerificationExpired: '手機驗證已失效或已過期 — 請重新驗證',
       noContactChannel: '你的帳號沒有可接收驗證碼的手機號或電子郵箱',
-      addContactBeforePasswordChange: '請先為帳號新增手機號或電子郵箱，再修改密碼',
+      addContactBeforePasswordChange:
+        '請先為帳號新增手機號或電子郵箱，再修改密碼',
       currentPasswordIncorrect: '目前密碼不正確',
       passwordMustDiffer: '新密碼不能與目前密碼相同',
       changeEmailInSecurity: '請在安全設定中更換電子郵箱',
@@ -5435,15 +5679,18 @@ export const translations: Record<AppLocale, AppTranslations> = {
       shiftCancelledBody: '你已不在 {date} 的這個班次上。',
       shiftWithdrawnTitle: '班次已撤銷',
       shiftWithdrawnBody: '{venue} 撤銷了 {date} 的班次，你已不在這個班次上。',
-      shiftWithdrawnBodyNoVenue: '門店撤銷了 {date} 的班次，你已不在這個班次上。',
+      shiftWithdrawnBodyNoVenue:
+        '門店撤銷了 {date} 的班次，你已不在這個班次上。',
       leaveApprovedTitle: '病假 / 請假已批准',
       leaveApprovedBody: '經紀公司已批准你的申請 — 本次班次免責且不扣款。',
       leaveRejectedTitle: '病假 / 請假被拒絕',
       leaveRejectedBody: '經紀公司拒絕了你的申請 — 你仍需出勤這個班次。',
       overtimeApprovedTitle: '加班已批准',
-      overtimeApprovedBody: '{date} 的 {minutes} 分鐘加班已獲批准 — {amount} 已列入該週的結算單。',
+      overtimeApprovedBody:
+        '{date} 的 {minutes} 分鐘加班已獲批准 — {amount} 已列入該週的結算單。',
       overtimeRejectedTitle: '加班未獲批准',
-      overtimeRejectedBody: '{date} 的 {minutes} 分鐘加班未獲批准。如認為有誤，請聯繫你的經紀公司。',
+      overtimeRejectedBody:
+        '{date} 的 {minutes} 分鐘加班未獲批准。如認為有誤，請聯繫你的經紀公司。',
       disputeAcceptedTitle: '你的爭議已被接受',
       disputeRejectedTitle: '你的爭議已被拒絕',
       disputeBody: '{date} 的{component}',
@@ -5489,17 +5736,22 @@ export function localizeLoginError(
   login: AppTranslations['login'],
 ): string {
   const trimmed = message.trim();
-  if (trimmed === 'Account not found — please sign up as an Outlet or PR Agency') {
+  if (
+    trimmed === 'Account not found — please sign up as an Outlet or PR Agency'
+  ) {
     return login.accountNotFoundEmail;
   }
-  if (trimmed === 'Account not found — please sign up first') return login.accountNotFoundPhone;
+  if (trimmed === 'Account not found — please sign up first')
+    return login.accountNotFoundPhone;
   if (trimmed === 'Wrong password') return login.wrongPassword;
   if (trimmed === 'Wrong email or password') return login.wrongEmailOrPassword;
-  if (trimmed === 'Wrong phone number or password') return login.wrongPhoneOrPassword;
+  if (trimmed === 'Wrong phone number or password')
+    return login.wrongPhoneOrPassword;
   if (trimmed === 'This account is inactive.') return login.accountInactive;
-  const lockout = /^Too many failed attempts\. Try again in (\d+) minutes?\.?$/i.exec(
-    trimmed,
-  );
+  const lockout =
+    /^Too many failed attempts\. Try again in (\d+) minutes?\.?$/i.exec(
+      trimmed,
+    );
   if (lockout) return formatMessage(login.tooManyAttempts, { m: lockout[1] });
   return trimmed || login.signInFailed;
 }

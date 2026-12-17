@@ -9,6 +9,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ViewAsBar } from "@/components/view-as/view-as-bar";
 import { WhatsAppContactButton } from "@/components/whatsapp-contact-button";
 import { AuthProvider } from "@/lib/auth-context";
 import { getLocale } from "@/paraglide/runtime";
@@ -70,6 +71,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 						</AuthProvider>
 					</TooltipProvider>
 					<WhatsAppContactButton />
+					<ViewAsBar />
 					<Toaster />
 				</ThemeProvider>
 				<Scripts />

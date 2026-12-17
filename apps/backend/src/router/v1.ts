@@ -41,6 +41,7 @@ import authenticateJWT from '@/middlewares/authenticate-jwt.js';
 import { requireAdmin } from '@/middlewares/require-role.js';
 import { refuseViewOnlyWrites } from '@/middlewares/view-only.js';
 import { resolveApiSessionUser } from '@/features/auth/session-guard.js';
+import { isViewAsToken } from '@/features/jwt/jwt.controller.js';
 import { authRepository } from '@/composition-root.js';
 
 const v1Router = express.Router();
@@ -53,6 +54,7 @@ v1Router.use(
       (await resolveApiSessionUser(token, { sessions: authRepository }))?.id ??
       null,
     rolesOf: (userId) => authRepository.getRolesForUserIds([userId]),
+    isPass: isViewAsToken,
   }),
 );
 
