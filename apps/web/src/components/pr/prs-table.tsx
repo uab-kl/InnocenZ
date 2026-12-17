@@ -90,6 +90,8 @@ interface PrsTableProps {
 	onPageChange: (page: number) => void;
 	onRetry: () => void;
 	onSelect: (user: PrUser) => void;
+	/** Open her phone app to look. Absent = this admin may not look as others. */
+	onViewAs?: (user: PrUser) => void;
 }
 
 export function PrsTable({
@@ -114,6 +116,7 @@ export function PrsTable({
 	onPageChange,
 	onRetry,
 	onSelect,
+	onViewAs,
 }: PrsTableProps) {
 	const { t } = usePortalLocale();
 	const showLoading = isLoading && users.length === 0;
@@ -318,6 +321,11 @@ export function PrsTable({
 													<DropdownMenuItem onSelect={() => onSelect(user)}>
 														{t.adminUsers.view}
 													</DropdownMenuItem>
+													{onViewAs && user.status === "active" && (
+														<DropdownMenuItem onSelect={() => onViewAs(user)}>
+															{t.admin.viewAs}
+														</DropdownMenuItem>
+													)}
 													<DropdownMenuItem
 														disabled={busyUserId === user.id}
 														onSelect={() =>

@@ -16,10 +16,12 @@ import { PrEarningsProvider } from '../lib/pr-earnings';
 import { PaymentHistoryProvider } from '../lib/payment-history';
 import { SignedPvProvider } from '../lib/signed-pv';
 import { PrNavProvider, usePrNav } from '../lib/pr-nav';
+import { VIEW_ONLY_BUILD } from '../lib/view-only-build';
 import { LocaleProvider } from '../i18n';
 import { PhoneFrame } from '../components/PhoneFrame';
 import { BootSplash } from '../components/BootSplash';
 import { BottomNav } from '../components/BottomNav';
+import { ViewAsStrip, ViewEnded } from '../components/ViewOnlyScreens';
 import { TopBar } from '../components/TopBar';
 import { LoginScreen } from '../screens/LoginScreen';
 import { SignUpScreen } from '../screens/sign-up';
@@ -125,6 +127,15 @@ function AppShell() {
     );
   }
 
+  // The look-only web build has no sign-in screen: no pass, nothing to show.
+  if (!me && VIEW_ONLY_BUILD) {
+    return (
+      <PhoneFrame scroll={false}>
+        <ViewEnded />
+      </PhoneFrame>
+    );
+  }
+
   if (!me) {
     return (
       <PhoneFrame scroll={false}>
@@ -201,6 +212,7 @@ export const App = () => {
       <LocaleProvider>
         <SessionProvider>
           <StatusBar barStyle="light-content" />
+          {VIEW_ONLY_BUILD && <ViewAsStrip />}
           <AppShell />
         </SessionProvider>
       </LocaleProvider>

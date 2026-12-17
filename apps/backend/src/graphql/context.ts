@@ -1,6 +1,7 @@
 import { Request } from 'express';
 import { authRepository, userRoleRepository } from '@/composition-root';
 import { resolveApiSessionUser } from '@/features/auth/session-guard';
+import { isViewAsToken } from '@/features/jwt/jwt.controller';
 import type { UserType } from '@/features/user/user.model';
 import type { DbTransaction } from '@/types/db-transaction';
 
@@ -19,6 +20,8 @@ export interface GraphQLContext {
   user: UserType | null;
   userRoles: UserRoleContext[];
   isAdmin: boolean;
+  /** Looking at somebody else's screen (features/auth/view-as.ts): no mutation. */
+  isPass?: boolean;
   req: Request;
   tx?: DbTransaction;
   auditLogged?: boolean;
@@ -61,6 +64,7 @@ export async function createContext({
     }
 
     context.user = user;
+    context.isPass = isViewAsToken(token);
     req.user = user;
 
     /*

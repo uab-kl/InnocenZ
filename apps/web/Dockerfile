@@ -37,6 +37,16 @@ ENV VITE_GRAPHQL_ENDPOINT=$VITE_GRAPHQL_ENDPOINT
 ENV VITE_R2_PUBLIC_URL=$VITE_R2_PUBLIC_URL
 ENV VITE_OUTLET_ROLE_ID=$VITE_OUTLET_ROLE_ID
 ENV VITE_AGENCY_ROLE_ID=$VITE_AGENCY_ROLE_ID
+# The PR app as a web page, served at /pr-app/ for the admin's "View as" and for
+# nothing else: this build has no sign-in screen (apps/mobile/src/lib/view-only-build.ts).
+# BEFORE the website's own build, which is what picks `public/` up.
+RUN cd apps/mobile \
+ && EXPO_PUBLIC_VIEW_ONLY=1 \
+    EXPO_PUBLIC_WEB_BASE_PATH=/pr-app \
+    EXPO_PUBLIC_API_URL="$VITE_API_URL" \
+    EXPO_PUBLIC_R2_PUBLIC_URL="$VITE_R2_PUBLIC_URL" \
+    CI=1 EXPO_NO_TELEMETRY=1 EXPO_OFFLINE=1 \
+    ../../node_modules/.bin/expo export --platform web --output-dir ../web/public/pr-app
 RUN pnpm --filter innocenz-admin run build
 RUN pnpm --filter innocenz-admin deploy --prod --legacy --config.allow-unused-patches=true /deploy
 

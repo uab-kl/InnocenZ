@@ -271,6 +271,15 @@ export const refreshLimiter = rateLimit({
   message: 'Too many session refreshes. Please wait a moment and try again.',
 });
 
+/** "View as" passes: far more than support needs, far fewer than a script wants. */
+export const viewAsLimiter = rateLimit({
+  name: 'view-as',
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  keys: (req) => [clientBudgetKey(req)],
+  message: 'Too many screens opened. Please wait a few minutes and try again.',
+});
+
 /**
  * WhatsApp OTP send. The tightest rule here, because every call past the
  * limiter spends real money and puts an unrequested message on someone's

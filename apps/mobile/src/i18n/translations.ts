@@ -10,6 +10,13 @@ export type AppTranslations = {
     chinese: string;
     chineseTraditional: string;
   };
+  /** Only the look-only web build shows these (lib/view-only-build.ts). */
+  viewAs: {
+    lookingAs: string;
+    lookOnly: string;
+    endedTitle: string;
+    endedBody: string;
+  };
   common: {
     back: string;
     cancel: string;
@@ -1798,6 +1805,13 @@ export const translations: Record<AppLocale, AppTranslations> = {
       chinese: '简体中文',
       chineseTraditional: '繁體中文',
     },
+    viewAs: {
+      lookingAs: 'Looking as',
+      lookOnly: 'Look only: nothing can be changed',
+      endedTitle: 'This view has ended',
+      endedBody:
+        'Close this tab. To look again, press View as in the admin website.',
+    },
     common: {
       back: 'Back',
       cancel: 'Cancel',
@@ -3139,6 +3153,13 @@ export const translations: Record<AppLocale, AppTranslations> = {
       chinese: '简体中文',
       chineseTraditional: '繁體中文',
     },
+    viewAs: {
+      lookingAs: '正在查看',
+      lookOnly: '仅可查看，不能更改',
+      endedTitle: '查看已结束',
+      endedBody:
+        '请关闭此标签页。如需再次查看，请在管理网站按「以此人身份查看」。',
+    },
     common: {
       back: '返回',
       cancel: '取消',
@@ -4413,6 +4434,13 @@ export const translations: Record<AppLocale, AppTranslations> = {
       english: 'English',
       chinese: '简体中文',
       chineseTraditional: '繁體中文',
+    },
+    viewAs: {
+      lookingAs: '正在查看',
+      lookOnly: '僅可查看，不能更改',
+      endedTitle: '查看已結束',
+      endedBody:
+        '請關閉此分頁。如需再次查看，請在管理網站按「以此人身份查看」。',
     },
     common: {
       back: '返回',

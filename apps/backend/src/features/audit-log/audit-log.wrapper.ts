@@ -686,7 +686,7 @@ function extractNewData(responseBody: unknown): unknown {
   return body.data ?? responseBody;
 }
 
-async function writeAuditLog(
+export async function writeAuditLog(
   req: Request,
   input: Omit<
     CreateAuditLogInput,

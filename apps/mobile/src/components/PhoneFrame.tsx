@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, GRADIENTS, grad } from '../theme/theme';
+import { VIEW_ONLY_BUILD } from '../lib/view-only-build';
 import { useViewportSize } from '../lib/viewport';
 import {
   notePhoneScrollMetrics,
@@ -46,6 +47,8 @@ export function PhoneFrame({
 }) {
   const { width, height } = useViewportSize();
   const framed = Platform.OS === 'web' && width > 520;
+  // The look-only web build has its strip above the phone.
+  const room = VIEW_ONLY_BUILD ? height - 32 : height;
   // Real device notch/status-bar and nav-button heights — all zero on web, so
   // the desktop bezel preview is unaffected.
   const insets = useSafeAreaInsets();
@@ -83,7 +86,7 @@ export function PhoneFrame({
         framed
           ? {
               width: 392,
-              height: Math.min(850, height * 0.96),
+              height: Math.min(850, room * 0.96),
               borderRadius: 48,
               ...webPhoneShadow,
             }

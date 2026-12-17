@@ -69,6 +69,8 @@ interface OutletsTableProps {
 	/** The off switch — `inactive`, refused at login until Activate. */
 	onDeactivate: (id: string) => void;
 	onSelect: (outlet: Outlet) => void;
+	/** Open its owner's screen. Absent = this admin may not look as others. */
+	onViewAsOwner?: (outlet: Outlet) => void;
 	actionId: string | null;
 }
 
@@ -90,6 +92,7 @@ export function OutletsTable({
 	onApprove,
 	onDeactivate,
 	onSelect,
+	onViewAsOwner,
 	actionId,
 }: OutletsTableProps) {
 	const { t } = usePortalLocale();
@@ -283,6 +286,13 @@ export function OutletsTable({
 															>
 																{t.admin.viewOutletDetails}
 															</DropdownMenuItem>
+															{onViewAsOwner && outlet.status === "active" && (
+																<DropdownMenuItem
+																	onSelect={() => onViewAsOwner(outlet)}
+																>
+																	{t.admin.viewAsOwner}
+																</DropdownMenuItem>
+															)}
 															{outlet.status === "pending_review" && (
 																<DropdownMenuItem
 																	disabled={busy}

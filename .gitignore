@@ -129,3 +129,6 @@ cache/
 # they are actually delivered from. The specific rules above are kept because
 # they record what each subfolder is.
 /outputs/
+
+# The PR app's look-only web build (apps/web/Dockerfile)
+apps/web/public/pr-app/

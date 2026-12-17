@@ -9,7 +9,14 @@ export type SessionSource = {
     user: UserType;
     issuedAt: Date | null;
     isRefresh: boolean;
+    viewedBy?: string | null;
   } | null>;
+  /** Absent means no pass is ever accepted. */
+  viewAsStillAllowed?(pass: {
+    by: string;
+    user: string;
+    issuedAt: Date | null;
+  }): Promise<boolean>;
 };
 
 export type SessionGuardDeps = {
@@ -44,6 +51,9 @@ export type SessionGuardDeps = {
  *    read.
  *  • Suspending an organisation has to kill the sessions already open inside
  *    it, not merely refuse the next login.
+ *  • A "VIEW AS" PASS is good only while the admin looking is still an active,
+ *    view-only admin (features/auth/view-as.ts). That it can change nothing is
+ *    not decided here but in front of the routers.
  *
  * Never throws: a lookup failure is "not signed in", which every caller already
  * treats as the safe reading.
@@ -59,6 +69,14 @@ export async function resolveApiSessionUser(
     if (session.isRefresh) return null;
     if (isTokenBeforeCutoff(session.issuedAt, session.user.sessionsValidFrom))
       return null;
+    if (session.viewedBy) {
+      const allowed = await deps.sessions.viewAsStillAllowed?.({
+        by: session.viewedBy,
+        user: session.user.id,
+        issuedAt: session.issuedAt,
+      });
+      if (!allowed) return null;
+    }
     const orgBlock = deps.orgBlock ?? suspendedOrgBlock;
     if (await orgBlock(session.user.id)) return null;
     return session.user;

@@ -4,6 +4,7 @@ import { clearAuthTokens, getAccessToken } from "@/lib/auth/auth-storage";
 import { pickHomePortal } from "@/lib/auth/pick-home-portal";
 import { readTabScoped } from "@/lib/auth/tab-scoped-storage";
 import { fetchWithSession, isSessionRefusal } from "@/lib/auth/token-refresh";
+import { isViewAsTab } from "@/lib/auth/view-as-tab";
 import { hardNavigate } from "@/lib/hard-navigate";
 import { deLocalizeHref } from "@/paraglide/runtime";
 
@@ -52,6 +53,9 @@ function attemptedPath(): string | undefined {
 
 /** `/login` with the attempted path attached, for hard navigations. */
 function loginHrefWithNext(): string {
+	// The pass ran out: say so. A login form would ask the admin for the password
+	// of the person they were looking at.
+	if (isViewAsTab()) return "/view-as";
 	const next = attemptedPath();
 	return next ? `/login?next=${encodeURIComponent(next)}` : "/login";
 }
@@ -61,6 +65,7 @@ export function ensureAuthenticated() {
 
 	if (!getAccessToken()) {
 		clearAuthTokens();
+		if (isViewAsTab()) throw redirect({ to: "/view-as" });
 		const next = attemptedPath();
 		throw redirect({ to: "/login", search: next ? { next } : {} });
 	}
@@ -208,6 +213,7 @@ async function portalsForGate(): Promise<{
 	if (answer.kind === "ok") return answer;
 	if (answer.kind === "unavailable") return null;
 	endSession();
+	if (isViewAsTab()) throw redirect({ to: "/view-as" });
 	const next = attemptedPath();
 	throw redirect({ to: "/login", search: next ? { next } : {} });
 }
@@ -344,7 +350,8 @@ export function kickToLogin() {
 	clearAuthTokens();
 	if (typeof window === "undefined") return;
 
-	if (deLocalizeHref(window.location.pathname) === "/login") return;
+	const here = deLocalizeHref(window.location.pathname);
+	if (here === "/login" || here === "/view-as") return;
 	if (kickToLoginInFlight) return;
 	kickToLoginInFlight = true;
 	hardNavigate(loginHrefWithNext());

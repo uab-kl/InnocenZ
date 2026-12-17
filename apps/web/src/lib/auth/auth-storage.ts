@@ -11,6 +11,7 @@
  * that tab can change what it holds.
  */
 import { clearActiveOrg } from "@/lib/active-org";
+import { isViewAsTab, leaveViewAsTab } from "@/lib/auth/view-as-tab";
 import { resetAllNavSections } from "@/lib/nav-sections-storage";
 
 const ACCESS_TOKEN_KEY = "access_token";
@@ -25,8 +26,10 @@ function tabStore(): Storage | null {
 	return typeof window === "undefined" ? null : window.sessionStorage;
 }
 
+/** Null in a "View as" tab too: that session must never seed another tab. */
 function seedStore(): Storage | null {
-	return typeof window === "undefined" ? null : window.localStorage;
+	if (typeof window === "undefined" || isViewAsTab()) return null;
+	return window.localStorage;
 }
 
 /** Copies the shared seed into this tab exactly once, then pins the tab. */
@@ -130,6 +133,8 @@ export function saveAuthTokens(
 	refreshToken: string,
 	expiredAt: number,
 ): void {
+	// Somebody signed in here for real: this is an ordinary tab again.
+	leaveViewAsTab();
 	saveAccessToken(accessToken);
 	saveRefreshToken(refreshToken);
 	saveTokenExpiry(expiredAt);
@@ -154,7 +159,9 @@ export function saveAuthTokens(
 export function hasValidTokens(): boolean {
 	const accessToken = getAccessToken();
 	const refreshToken = getRefreshToken();
-	return !!accessToken && !!refreshToken && !isTokenExpired();
+	return (
+		!!accessToken && (!!refreshToken || isViewAsTab()) && !isTokenExpired()
+	);
 }
 
 /**
@@ -167,7 +174,8 @@ export function hasValidTokens(): boolean {
  * the session.
  */
 export function hasSessionTokens(): boolean {
-	return !!getAccessToken() && !!getRefreshToken();
+	// A "View as" pass has no refresh token on purpose: it ends by itself.
+	return !!getAccessToken() && (!!getRefreshToken() || isViewAsTab());
 }
 
 /**

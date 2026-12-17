@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageHeader, PageShell } from "@/components/admin/page-header";
 import { PrDetailsSheet, type PrStatusFilter, PrsTable } from "@/components/pr";
+import { useViewAs } from "@/components/view-as/use-view-as";
 import { getUserTypeByKey } from "@/constants/user-types";
 import { useAccountActions } from "@/hooks/use-account-actions";
 import { useAuth } from "@/lib/auth-context";
@@ -47,6 +48,7 @@ const toTarget = (user: PrUser, t: PortalTranslations) => ({
 function PrUsersPage() {
 	const { t } = usePortalLocale();
 	const type = getUserTypeByKey("pr")!;
+	const { canViewAs, askViewAs, viewAsDialog } = useViewAs();
 	const { logout } = useAuth();
 	const [statusFilter, setStatusFilter] = useState<PrStatusFilter>("all");
 	const [agencyFilter, setAgencyFilter] = useState("all");
@@ -135,6 +137,16 @@ function PrUsersPage() {
 				onPageChange={setCurrentPage}
 				onRetry={() => refetch()}
 				onSelect={(user) => setSelectedId(user.id)}
+				onViewAs={
+					canViewAs
+						? (user) =>
+								askViewAs({
+									userId: user.id,
+									name: toTarget(user, t).name,
+									app: "pr",
+								})
+						: undefined
+				}
 				busyUserId={accountActions.busyUserId}
 				onSetStatus={(user, next) =>
 					accountActions.askSetStatus(toTarget(user, t), next)
@@ -143,6 +155,7 @@ function PrUsersPage() {
 			/>
 
 			{accountActions.dialog}
+			{viewAsDialog}
 
 			<PrDetailsSheet
 				user={data?.data.find((user) => user.id === selectedId) ?? null}

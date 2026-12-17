@@ -13,6 +13,7 @@ import {
 	AgencyDetailsSheet,
 	type OrgStatusFilter,
 } from "@/components/organization";
+import { useViewAs } from "@/components/view-as/use-view-as";
 import { getUserTypeByKey } from "@/constants/user-types";
 import { useAuth } from "@/lib/auth-context";
 import { toMutationError } from "@/lib/mutation-error";
@@ -47,6 +48,7 @@ const PAGE_SIZE = 10;
 
 function AgencyOrgsPage() {
 	const { t } = usePortalLocale();
+	const { canViewAs, askViewAsOwner, viewAsDialog } = useViewAs();
 	const type = getUserTypeByKey("agency")!;
 	const { logout } = useAuth();
 	const queryClient = useQueryClient();
@@ -172,8 +174,15 @@ function AgencyOrgsPage() {
 				onApprove={(id) => approveMutation.mutate(id)}
 				onDeactivate={(id) => deactivateMutation.mutate(id)}
 				onSelect={(agency) => setSelectedId(agency.id)}
+				onViewAsOwner={
+					canViewAs
+						? (agency) => void askViewAsOwner({ kind: "agency", id: agency.id })
+						: undefined
+				}
 				actionId={actionId}
 			/>
+
+			{viewAsDialog}
 
 			<AgencyDetailsSheet
 				agency={selectedAgency}

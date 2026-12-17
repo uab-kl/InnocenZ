@@ -13,6 +13,15 @@ import authenticateJWT from '@/middlewares/authenticate-jwt.js';
 import optionalAuthenticateJWT from '@/middlewares/optional-authenticate-jwt.js';
 import { env } from '@/env.js';
 import {
+  authRepository,
+  jwtController,
+  userRepository,
+} from '@/composition-root.js';
+import { writeAuditLog } from '@/features/audit-log/audit-log.wrapper.js';
+import { suspendedOrgBlock } from './org-status.js';
+import { VIEW_AS_MINUTES } from './view-as.js';
+import { viewAsHandler } from './view-as.controller.js';
+import {
   forgotPasswordLimiter,
   forgotPasswordPerEmailLimiter,
   loginLimiter,
@@ -26,6 +35,7 @@ import {
   registerLimiter,
   resetPasswordLimiter,
   signupEmailCodeGlobalLimiter,
+  viewAsLimiter,
 } from '@/middlewares/rate-limit.js';
 import {
   contactChangeController,
@@ -60,6 +70,33 @@ router.post(
   '/refresh',
   refreshLimiter,
   authController.refresh.bind(authController),
+);
+
+/*
+ * A view-only admin asks to look at somebody's screen. Not a sign-in: the pass
+ * it gives can change nothing and ends by itself (./view-as.ts).
+ */
+router.post(
+  '/view-as',
+  viewAsLimiter,
+  authenticateJWT,
+  viewAsHandler({
+    userById: (id) => userRepository.getUserById(id),
+    rolesOf: (ids) => authRepository.getRolesForUserIds(ids),
+    orgBlock: suspendedOrgBlock,
+    record: async (req, target) => {
+      await writeAuditLog(req, {
+        action: 'VIEW_AS',
+        entity: 'user',
+        entityId: target.id,
+        newData: { lookedAt: target.name, minutes: VIEW_AS_MINUTES },
+      });
+      // Written above, in full: the audit middleware must not add a second row.
+      req.auditLogged = true;
+    },
+    passFor: (target, viewer) =>
+      jwtController.generateViewAsToken(target, viewer),
+  }),
 );
 
 router.get(
