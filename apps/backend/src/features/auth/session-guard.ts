@@ -5,9 +5,11 @@ import { logger } from '@/util/logger.js';
 
 /** The one read this needs from AuthRepositoryClass — narrow, so tests can fake it. */
 export type SessionSource = {
-  getSessionByToken(
-    token: string,
-  ): Promise<{ user: UserType; issuedAt: Date | null; isRefresh: boolean } | null>;
+  getSessionByToken(token: string): Promise<{
+    user: UserType;
+    issuedAt: Date | null;
+    isRefresh: boolean;
+  } | null>;
 };
 
 export type SessionGuardDeps = {
@@ -55,7 +57,8 @@ export async function resolveApiSessionUser(
     const session = await deps.sessions.getSessionByToken(token);
     if (!session || session.user.status !== 'active') return null;
     if (session.isRefresh) return null;
-    if (isTokenBeforeCutoff(session.issuedAt, session.user.sessionsValidFrom)) return null;
+    if (isTokenBeforeCutoff(session.issuedAt, session.user.sessionsValidFrom))
+      return null;
     const orgBlock = deps.orgBlock ?? suspendedOrgBlock;
     if (await orgBlock(session.user.id)) return null;
     return session.user;

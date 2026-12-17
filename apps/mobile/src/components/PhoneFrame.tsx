@@ -15,7 +15,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, GRADIENTS, grad } from '../theme/theme';
 import { useViewportSize } from '../lib/viewport';
-import { notePhoneScrollMetrics, registerPhoneScrollView, refreshPhoneScrollWindow } from '../lib/phone-scroll';
+import {
+  notePhoneScrollMetrics,
+  registerPhoneScrollView,
+  refreshPhoneScrollWindow,
+} from '../lib/phone-scroll';
 
 /**
  * DOM id of the phone screen container on web — PhoneSheet portals bottom
@@ -63,7 +67,11 @@ export function PhoneFrame({
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, layoutMeasurement, contentSize } = e.nativeEvent;
-    notePhoneScrollMetrics(contentOffset.y, layoutMeasurement.height, contentSize.height);
+    notePhoneScrollMetrics(
+      contentOffset.y,
+      layoutMeasurement.height,
+      contentSize.height,
+    );
   };
 
   const body = (
@@ -73,12 +81,19 @@ export function PhoneFrame({
         styles.phone,
         grad(GRADIENTS.phone, C.bg),
         framed
-          ? { width: 392, height: Math.min(850, height * 0.96), borderRadius: 48, ...webPhoneShadow }
+          ? {
+              width: 392,
+              height: Math.min(850, height * 0.96),
+              borderRadius: 48,
+              ...webPhoneShadow,
+            }
           : styles.phoneFull,
       ]}
     >
       {header && (
-        <View style={[styles.header, insets.top > 0 && { paddingTop: insets.top }]}>
+        <View
+          style={[styles.header, insets.top > 0 && { paddingTop: insets.top }]}
+        >
           {header}
         </View>
       )}
@@ -115,7 +130,10 @@ export function PhoneFrame({
         <View
           style={[
             styles.footer,
-            insets.bottom > 0 && { paddingBottom: insets.bottom, backgroundColor: C.bg },
+            insets.bottom > 0 && {
+              paddingBottom: insets.bottom,
+              backgroundColor: C.bg,
+            },
           ]}
         >
           {footer}
@@ -127,7 +145,9 @@ export function PhoneFrame({
 
   if (!framed) return body;
 
-  return <View style={[styles.shell, grad(GRADIENTS.shell, C.bg)]}>{body}</View>;
+  return (
+    <View style={[styles.shell, grad(GRADIENTS.shell, C.bg)]}>{body}</View>
+  );
 }
 
 const webPhoneShadow =

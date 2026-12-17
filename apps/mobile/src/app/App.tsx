@@ -41,27 +41,51 @@ function LoggedInShell() {
   return (
     <ShiftSessionProvider>
       <ActiveShiftProvider>
-      <PrEarningsProvider>
-      <PaymentHistoryProvider>
-      <SignedPvProvider>
-        <PhoneFrame
-          header={showTabBar ? <TopBar onOpenProfile={() => setTab('profile')} /> : null}
-          footer={showTabBar ? <BottomNav active={tab} onChange={setTab} /> : null}
-        >
-          {route.name === 'scan' && (
-            <ScanScreen category={route.category} mode={route.mode} editId={route.editId} />
-          )}
-          {route.name === 'pvDetail' && <PvDetailScreen pvId={route.pvId} />}
-          {route.name === 'security' && <SecurityScreen />}
-          {route.name === 'tabs' && tab === 'shifts' && <ShiftsScreen onNavigate={setTab} />}
-          {route.name === 'tabs' && tab === 'checkin' && <CheckInScreen onNavigate={setTab} />}
-          {route.name === 'tabs' && tab === 'payment' && <PaymentScreen onNavigate={setTab} />}
-          {route.name === 'tabs' && tab === 'history' && <HistoryScreen onNavigate={setTab} />}
-          {route.name === 'tabs' && tab === 'profile' && <ProfileScreen onNavigate={setTab} />}
-        </PhoneFrame>
-      </SignedPvProvider>
-      </PaymentHistoryProvider>
-      </PrEarningsProvider>
+        <PrEarningsProvider>
+          <PaymentHistoryProvider>
+            <SignedPvProvider>
+              <PhoneFrame
+                header={
+                  showTabBar ? (
+                    <TopBar onOpenProfile={() => setTab('profile')} />
+                  ) : null
+                }
+                footer={
+                  showTabBar ? (
+                    <BottomNav active={tab} onChange={setTab} />
+                  ) : null
+                }
+              >
+                {route.name === 'scan' && (
+                  <ScanScreen
+                    category={route.category}
+                    mode={route.mode}
+                    editId={route.editId}
+                  />
+                )}
+                {route.name === 'pvDetail' && (
+                  <PvDetailScreen pvId={route.pvId} />
+                )}
+                {route.name === 'security' && <SecurityScreen />}
+                {route.name === 'tabs' && tab === 'shifts' && (
+                  <ShiftsScreen onNavigate={setTab} />
+                )}
+                {route.name === 'tabs' && tab === 'checkin' && (
+                  <CheckInScreen onNavigate={setTab} />
+                )}
+                {route.name === 'tabs' && tab === 'payment' && (
+                  <PaymentScreen onNavigate={setTab} />
+                )}
+                {route.name === 'tabs' && tab === 'history' && (
+                  <HistoryScreen onNavigate={setTab} />
+                )}
+                {route.name === 'tabs' && tab === 'profile' && (
+                  <ProfileScreen onNavigate={setTab} />
+                )}
+              </PhoneFrame>
+            </SignedPvProvider>
+          </PaymentHistoryProvider>
+        </PrEarningsProvider>
       </ActiveShiftProvider>
     </ShiftSessionProvider>
   );
@@ -94,7 +118,9 @@ function AppShell() {
   if (!me && offline) {
     return (
       <PhoneFrame scroll={false}>
-        <BootSplash offline={{ onRetry: () => void resume(), onSignOut: signOut }} />
+        <BootSplash
+          offline={{ onRetry: () => void resume(), onSignOut: signOut }}
+        />
       </PhoneFrame>
     );
   }

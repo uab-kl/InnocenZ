@@ -42,7 +42,8 @@ class JwtControllerClass {
 
     return jwt.sign({ ...userTokenInfo, type: 'access' }, this.privateKey, {
       algorithm: env.JWT_ALGORITHM as jwt.Algorithm,
-      expiresIn: env.JWT_ACCESS_TOKEN_EXPIRATION as jwt.SignOptions['expiresIn'],
+      expiresIn:
+        env.JWT_ACCESS_TOKEN_EXPIRATION as jwt.SignOptions['expiresIn'],
     });
   }
 
@@ -53,7 +54,8 @@ class JwtControllerClass {
 
     return jwt.sign({ ...userTokenInfo, type: 'refresh' }, this.privateKey, {
       algorithm: env.JWT_ALGORITHM as jwt.Algorithm,
-      expiresIn: env.JWT_REFRESH_TOKEN_EXPIRATION as jwt.SignOptions['expiresIn'],
+      expiresIn:
+        env.JWT_REFRESH_TOKEN_EXPIRATION as jwt.SignOptions['expiresIn'],
     });
   }
 
@@ -75,7 +77,9 @@ class JwtControllerClass {
  * nothing else. An UNTYPED token may, because every token minted before the
  * `type` claim existed is untyped and those sessions have to keep working.
  */
-export function isRefreshToken(payload: { type?: string } | null | undefined): boolean {
+export function isRefreshToken(
+  payload: { type?: string } | null | undefined,
+): boolean {
   return payload?.type === 'refresh';
 }
 

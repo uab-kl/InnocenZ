@@ -26,7 +26,11 @@ import { logger } from '@/util/logger';
 import { db } from '@/db/index';
 import { paramId } from '@/util/params';
 import { portalRoleNameForSubRole } from '@/features/rbac/portal-role-map';
-import { type OrgScopeDeps, pickedOrgKind, resolveActingOrgId } from '@/util/org-scope';
+import {
+  type OrgScopeDeps,
+  pickedOrgKind,
+  resolveActingOrgId,
+} from '@/util/org-scope';
 
 const orgScopeDeps: OrgScopeDeps = {
   authRepository,
@@ -44,8 +48,14 @@ export type AuditActionType =
 export interface WithAuditOptions<TArgs, TResult> {
   entity: string;
   action: AuditActionType;
-  getEntityId?: (result: TResult | null, args: TArgs) => string | string[] | null;
-  getOldData?: (args: TArgs, context: GraphQLContext) => Promise<unknown> | unknown;
+  getEntityId?: (
+    result: TResult | null,
+    args: TArgs,
+  ) => string | string[] | null;
+  getOldData?: (
+    args: TArgs,
+    context: GraphQLContext,
+  ) => Promise<unknown> | unknown;
   getNewData?: (result: TResult | null, args: TArgs) => unknown;
 }
 
@@ -126,7 +136,10 @@ export function withAudit<TParent, TArgs, TResult>(
   resolver: ResolverFn<TParent, TArgs, TResult>,
 ): ResolverFn<TParent, TArgs, TResult> {
   const { entity, action, getEntityId, getOldData, getNewData } = options;
-  const isBulkAction = action === 'BULK_CREATE' || action === 'BULK_UPDATE' || action === 'BULK_DELETE';
+  const isBulkAction =
+    action === 'BULK_CREATE' ||
+    action === 'BULK_UPDATE' ||
+    action === 'BULK_DELETE';
   const isCreateAction = action === 'CREATE' || action === 'BULK_CREATE';
   const isDeleteAction = action === 'DELETE' || action === 'BULK_DELETE';
 
@@ -160,7 +173,9 @@ export function withAudit<TParent, TArgs, TResult>(
         const newDataValue = getNewData ? getNewData(result, args) : result;
 
         if (isBulkAction && Array.isArray(entityIdValue)) {
-          const oldArray = Array.isArray(oldData) ? oldData : entityIdValue.map(() => oldData);
+          const oldArray = Array.isArray(oldData)
+            ? oldData
+            : entityIdValue.map(() => oldData);
           const newArray = Array.isArray(newDataValue)
             ? newDataValue
             : entityIdValue.map(() => newDataValue);
@@ -186,8 +201,12 @@ export function withAudit<TParent, TArgs, TResult>(
             ),
           );
         } else {
-          const entityId = Array.isArray(entityIdValue) ? (entityIdValue[0] ?? null) : entityIdValue;
-          const newData = Array.isArray(newDataValue) ? newDataValue[0] : newDataValue;
+          const entityId = Array.isArray(entityIdValue)
+            ? (entityIdValue[0] ?? null)
+            : entityIdValue;
+          const newData = Array.isArray(newDataValue)
+            ? newDataValue[0]
+            : newDataValue;
 
           await auditLogRepository.createAuditLog(
             {
@@ -211,7 +230,9 @@ export function withAudit<TParent, TArgs, TResult>(
       } catch (error) {
         try {
           const entityIdValue = getEntityId ? getEntityId(result, args) : null;
-          const entityId = Array.isArray(entityIdValue) ? entityIdValue.join(',') : entityIdValue;
+          const entityId = Array.isArray(entityIdValue)
+            ? entityIdValue.join(',')
+            : entityIdValue;
 
           await auditLogRepository.createAuditLog(
             {
@@ -223,14 +244,20 @@ export function withAudit<TParent, TArgs, TResult>(
               entityId,
               batchId,
               oldData: action !== 'CREATE' ? oldData : undefined,
-              newData: { args, error: error instanceof Error ? error.message : String(error) },
+              newData: {
+                args,
+                error: error instanceof Error ? error.message : String(error),
+              },
               ipAddress: getGraphqlIpAddress(context),
               userAgent: getGraphqlUserAgent(context),
             },
             tx,
           );
         } catch (logError) {
-          logger.error('[withAudit] Failed to create audit log for failed mutation:', logError);
+          logger.error(
+            '[withAudit] Failed to create audit log for failed mutation:',
+            logError,
+          );
         }
 
         throw error;
@@ -282,7 +309,9 @@ export function resolveEntityIdFromPath(path: string): string | null {
   // A uuid or a numeric id — never a sub-resource word like `status` or `mine`,
   // which would otherwise be fetched as though it were a primary key.
   const isUuid =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(candidate);
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      candidate,
+    );
   const isNumeric = /^\d+$/.test(candidate);
   return isUuid || isNumeric ? candidate : null;
 }
@@ -322,7 +351,11 @@ export function registerAllAuditOldDataFetchers(): void {
   });
 
   registerAuditOldDataFetcher('UserRole', async (req) => {
-    const body = req.body as { userId?: string; previousRoleId?: string; roleId?: string };
+    const body = req.body as {
+      userId?: string;
+      previousRoleId?: string;
+      roleId?: string;
+    };
     if (!body.userId) return null;
 
     return {
@@ -361,7 +394,8 @@ export function registerAllAuditOldDataFetchers(): void {
     // only `req.params` is not. The path fallback covers `/rbac/role/:roleId/...`.
     // `?roleId=a&roleId=b` arrives as an ARRAY, and `paramId` on an array is a
     // silent wrong answer rather than a refusal — so only a single string counts.
-    const fromQuery = typeof req.query.roleId === 'string' ? req.query.roleId : null;
+    const fromQuery =
+      typeof req.query.roleId === 'string' ? req.query.roleId : null;
     const fromParams =
       typeof req.params?.roleId === 'string' ? req.params.roleId : null;
     const roleId = fromParams ?? fromQuery ?? auditResourceId(req);
@@ -446,7 +480,10 @@ async function getUserRoleNameById(
        * both portals, so the name alone never identifies one.
        */
       if (here) {
-        return { role: portalRoleNameForSubRole(org, here.subRole), portal: org };
+        return {
+          role: portalRoleNameForSubRole(org, here.subRole),
+          portal: org,
+        };
       }
     }
   }
@@ -466,7 +503,11 @@ async function getUserRoleNameById(
 export async function resolveAuditActor(
   req: Request,
   roleOverride?: string | null,
-): Promise<{ userId: string | null; role: string | null; portal: string | null }> {
+): Promise<{
+  userId: string | null;
+  role: string | null;
+  portal: string | null;
+}> {
   if (req.user?.id) {
     /*
      * The portal is resolved even when the ROLE is overridden: an override says
@@ -482,7 +523,9 @@ export async function resolveAuditActor(
   }
 
   const authHeader = req.headers.authorization;
-  const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : authHeader?.split(' ')[1];
+  const token = authHeader?.startsWith('Bearer ')
+    ? authHeader.slice(7)
+    : authHeader?.split(' ')[1];
   if (!token) {
     return { userId: null, role: null, portal: null };
   }
@@ -540,7 +583,8 @@ export function resolveRestAction(method: string, path: string): string {
   }
 }
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** A uuid, in the lower-case form every stored `entity_id` already uses. */
 function asUuid(value: unknown): string | null {
@@ -561,7 +605,9 @@ function asUuid(value: unknown): string | null {
  * the first id on a nested path (`/:id/lines/:lineId`) is the parent — the
  * resource the row is filed under by `resolveEntityFromPath`.
  */
-export function firstUuidParam(params: Record<string, unknown> | undefined): string | null {
+export function firstUuidParam(
+  params: Record<string, unknown> | undefined,
+): string | null {
   for (const value of Object.values(params ?? {})) {
     const id = asUuid(value);
     if (id) return id;
@@ -599,7 +645,10 @@ export function resolveEntityIdFromRequest(req: Request): string | null {
    * the caller saw: it was the audit row being dropped in silence, which is the
    * one thing an audit log may never do quietly.
    */
-  const params = (req.params ?? {}) as Record<string, string | string[] | undefined>;
+  const params = (req.params ?? {}) as Record<
+    string,
+    string | string[] | undefined
+  >;
   const uuidParam = firstUuidParam(params);
   if (uuidParam) {
     return uuidParam;
@@ -608,7 +657,11 @@ export function resolveEntityIdFromRequest(req: Request): string | null {
   // The named params keep their old meaning for a value that is not a uuid
   // (a numeric id), so no row that used to carry an id loses it.
   const paramIdValue =
-    params.id ?? params.roleId ?? params.userId ?? params.moduleId ?? params.permissionId;
+    params.id ??
+    params.roleId ??
+    params.userId ??
+    params.moduleId ??
+    params.permissionId;
 
   if (paramIdValue) {
     return paramId(paramIdValue);
@@ -619,7 +672,8 @@ export function resolveEntityIdFromRequest(req: Request): string | null {
     return null;
   }
 
-  const bodyId = body.id ?? body.userId ?? body.roleId ?? body.permissionId ?? body.moduleId;
+  const bodyId =
+    body.id ?? body.userId ?? body.roleId ?? body.permissionId ?? body.moduleId;
   return typeof bodyId === 'string' ? bodyId : null;
 }
 
@@ -634,7 +688,10 @@ function extractNewData(responseBody: unknown): unknown {
 
 async function writeAuditLog(
   req: Request,
-  input: Omit<CreateAuditLogInput, 'ipAddress' | 'userAgent' | 'role' | 'userId'> & {
+  input: Omit<
+    CreateAuditLogInput,
+    'ipAddress' | 'userAgent' | 'role' | 'userId'
+  > & {
     role?: string | null;
     userId?: string | null;
   },
@@ -683,7 +740,10 @@ export async function logRestMutation(
   req.auditLogged = true;
 }
 
-function resolveGraphqlAction(fieldName: string, errorMessage?: string): string {
+function resolveGraphqlAction(
+  fieldName: string,
+  errorMessage?: string,
+): string {
   const lower = fieldName.toLowerCase();
   let action = 'UPDATE';
 
@@ -711,7 +771,10 @@ export async function logGraphQLMutation(
   // order: an `id` the caller named, else the row a successful mutation returned.
   const named = asUuid(variables?.id);
   const returned =
-    !errorMessage && result && typeof result === 'object' && !Array.isArray(result)
+    !errorMessage &&
+    result &&
+    typeof result === 'object' &&
+    !Array.isArray(result)
       ? asUuid((result as Record<string, unknown>).id)
       : null;
 

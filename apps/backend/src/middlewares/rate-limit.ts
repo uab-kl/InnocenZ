@@ -121,7 +121,11 @@ export function ipBudgetKey(ip: string): string {
   const tailWidth = (right.length ? right : left).at(-1)?.includes('.') ? 1 : 0;
   const missing = 8 - (left.length + right.length + tailWidth);
   if (halves.length === 1 ? missing !== 0 : missing < 1) return ip;
-  const groups = [...left, ...Array<string>(halves.length === 2 ? missing : 0).fill('0'), ...right];
+  const groups = [
+    ...left,
+    ...Array<string>(halves.length === 2 ? missing : 0).fill('0'),
+    ...right,
+  ];
 
   const network = groups.slice(0, 4);
   if (!network.every((group) => /^[0-9a-f]{1,4}$/i.test(group))) return ip;
@@ -320,7 +324,8 @@ export const otpSendPerEmailLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 3,
   keys: (req) => [mailboxBudgetKey(normalizedBodyField(req, 'email'))],
-  message: 'Too many verification codes requested for that email. Please try again later.',
+  message:
+    'Too many verification codes requested for that email. Please try again later.',
 });
 
 /**
@@ -330,7 +335,9 @@ export const otpSendPerEmailLimiter = rateLimit({
  * fresh 3-an-hour budget aimed at one person. Only the KEY is folded — the mail
  * still goes to the address as typed. Expects a lowercased, trimmed value.
  */
-export function mailboxBudgetKey(email: string | null | undefined): string | null {
+export function mailboxBudgetKey(
+  email: string | null | undefined,
+): string | null {
   if (!email) return null;
   const at = email.lastIndexOf('@');
   if (at <= 0) return `email:${email}`;
@@ -384,7 +391,6 @@ export const otpVerifyPerPhoneLimiter = rateLimit({
   keys: (req) => [phoneBudgetKey(normalizedBodyField(req, 'phoneNum'))],
   message: 'Too many attempts for this number. Please try again later.',
 });
-
 
 /**
  * ACCOUNT CREATION. `/auth/register` and `/auth/register-member` were the last
