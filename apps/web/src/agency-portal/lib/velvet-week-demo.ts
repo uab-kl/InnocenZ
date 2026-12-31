@@ -780,7 +780,8 @@ export interface OutletWeeklyReport {
 	margin: number;
 	shifts: number;
 	avgTicket: number;
-	wowGrowthPct: number;
+	/** NULL = no fair comparison (an earlier night is missing) — "no prior data". */
+	wowGrowthPct: number | null;
 	topPrs: { prId: string; name: string; earned: number }[];
 }
 
@@ -930,7 +931,8 @@ function sealNightsThroughToday(
 function buildReportFromNights(
 	nights: VelvetNightShift[],
 	periodLabel: string,
-	priorNights: VelvetNightShift[] = [],
+	/** NULL when the earlier side is incomplete, so no percentage is given. */
+	priorNights: VelvetNightShift[] | null = [],
 ): OutletWeeklyReport {
 	const sealed = sealNightsThroughToday(nights);
 	const days: OutletWeeklyDaySales[] = sealed.map((night) => ({
@@ -966,18 +968,20 @@ function buildReportFromNights(
 		.sort((a, b) => b.earned - a.earned)
 		.slice(0, 5);
 
-	const priorSales = priorNights.reduce((a, n) => a + n.sales, 0);
-	const priorCost = priorNights.reduce(
+	const priorSales = (priorNights ?? []).reduce((a, n) => a + n.sales, 0);
+	const priorCost = (priorNights ?? []).reduce(
 		(a, n) => a + n.prs.reduce((s, pr) => s + pr.payout, 0),
 		0,
 	);
 	const priorMargin = priorSales - priorCost;
 	const wowGrowthPct =
-		priorMargin > 0
-			? Math.round(((margin - priorMargin) / priorMargin) * 100)
-			: margin > 0
-				? 100
-				: 0;
+		priorNights === null
+			? null
+			: priorMargin > 0
+				? Math.round(((margin - priorMargin) / priorMargin) * 100)
+				: margin > 0
+					? 100
+					: 0;
 
 	const drinkUnits = sealed.reduce(
 		(a, n) => a + n.prs.reduce((s, pr) => s + pr.drinks, 0),
@@ -1070,16 +1074,26 @@ export function getOutletReportForDates(
 				new Date(`${startIso}T12:00:00`).getTime()) /
 				86400000,
 		) + 1;
-	const priorEnd = addDaysToIso(startIso, -1);
-	const priorStart = addDaysToIso(startIso, -spanDays);
-	const priorNights = nightsInRange(priorStart, priorEnd);
+	// Same rule as `priorRangeFor` (use-outlet-sales-report): every picked night
+	// moves back by the same number of whole weeks, onto its own weekday.
+	const shift = Math.ceil(spanDays / 7) * 7;
+	const priorIsoSet = new Set(
+		[...isoSet].map((iso) => addDaysToIso(iso, -shift)),
+	);
+	const priorNights = mappedVelvetReportNights().filter((n) =>
+		priorIsoSet.has(n.dateIso),
+	);
 
 	const periodLabel =
 		sorted.length === 1
 			? nights[0]!.dateDisplay
 			: `${nights[0]!.dateDisplay.replace(/ \d{4}$/, "")} – ${nights[nights.length - 1]!.dateDisplay.replace(/^.* /, "")} · ${sorted.length} nights`;
 
-	return buildReportFromNights(nights, periodLabel, priorNights);
+	return buildReportFromNights(
+		nights,
+		periodLabel,
+		priorNights.length < priorIsoSet.size ? null : priorNights,
+	);
 }
 
 export function getOutletWeeklyReport(

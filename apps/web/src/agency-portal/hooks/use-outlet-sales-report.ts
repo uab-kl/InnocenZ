@@ -69,7 +69,8 @@ export interface WeeklyReport {
 	/**
 	 * Net-sales change against the preceding comparable window, or NULL when no
 	 * honest percentage exists — a prior period that earned nothing (or lost
-	 * money) has no baseline to divide by. Callers must render the null case as
+	 * money) has no baseline to divide by, and picked nights with an earlier
+	 * night missing have no equal side. Callers must render the null case as
 	 * "no prior data", never as 0% (which reads as "flat") or 100%.
 	 */
 	wowGrowthPct: number | null;
@@ -191,15 +192,23 @@ function spanDays(startIso: string, endIso: string): number {
  * calling the difference growth. Shifting by 7 keeps the same weekdays AND the
  * same partial length, which is the only like-for-like comparison available.
  *
- * A CUSTOM range has no weekday meaning, so it shifts by its own span to give
- * the equal-length window immediately before it.
+ * PICKED nights (custom range) each move back by the same number of WHOLE
+ * weeks — the span rounded up to weeks — so every night meets its own weekday
+ * and the two sides never overlap. The moved nights are returned as `dateIsos`:
+ * without them the nights BETWEEN the picks were counted on this side only.
  */
-function priorRangeFor(range: SalesReportRange): SalesReportRange {
-	const isWeek = !range.dateIsos || range.dateIsos.length === 0;
-	const shift = isWeek ? 7 : spanDays(range.startIso, range.endIso);
+export function priorRangeFor(range: SalesReportRange): SalesReportRange {
+	if (!range.dateIsos || range.dateIsos.length === 0) {
+		return {
+			startIso: shiftIso(range.startIso, -7),
+			endIso: shiftIso(range.endIso, -7),
+		};
+	}
+	const shift = Math.ceil(spanDays(range.startIso, range.endIso) / 7) * 7;
 	return {
 		startIso: shiftIso(range.startIso, -shift),
 		endIso: shiftIso(range.endIso, -shift),
+		dateIsos: range.dateIsos.map((iso) => shiftIso(iso, -shift)),
 	};
 }
 
@@ -510,6 +519,14 @@ export function useOutletSalesReport(): UseOutletSalesReport {
 		const margin = totalSales - totalCost;
 		const shifts = days.length;
 
+		const priorRange = priorRangeFor(range);
+		const prior = totalsFor(priorRange);
+		// Picked nights only: with an earlier night missing, the two sides hold
+		// different numbers of nights and no fair percentage exists. A week has
+		// no `dateIsos`, so it is never held to this.
+		const priorNightMissing =
+			prior.days < new Set(priorRange.dateIsos ?? []).size;
+
 		return {
 			weekLabel: `${dayDisplay(days[0]!.dateIso)} – ${dayDisplay(days[days.length - 1]!.dateIso)}`,
 			days,
@@ -523,7 +540,7 @@ export function useOutletSalesReport(): UseOutletSalesReport {
 			// outlet's WHOLE history in one fetch and slices client-side, so the
 			// prior window is sitting in memory. The old note claiming it needed a
 			// backend endpoint was reading the fetch as if it were range-scoped.
-			wowGrowthPct: growthPct(margin, totalsFor(priorRangeFor(range)).margin),
+			wowGrowthPct: priorNightMissing ? null : growthPct(margin, prior.margin),
 			topPrs: buildTopPrs(range).map((p) => ({
 				prId: p.prId,
 				name: p.name,
